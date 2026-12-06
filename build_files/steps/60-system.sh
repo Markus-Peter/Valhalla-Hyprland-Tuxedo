@@ -63,7 +63,6 @@ fi
 
 # --- Services ---------------------------------------------------------------
 systemctl enable tccd.service tccd-sleep.service
-systemctl enable power-profiles-daemon.service 2>/dev/null || true
 systemctl enable bluetooth.service 2>/dev/null || true
 # Automatic updates: download + stage in the background, applied on the next
 # reboot you choose (never reboots on its own)

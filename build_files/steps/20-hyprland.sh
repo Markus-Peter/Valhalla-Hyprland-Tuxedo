@@ -39,20 +39,26 @@ dnf5 -y install "${NOKERNEL[@]}" \
     qt6-qtwayland qt6-qtsvg qt6-qtdeclarative \
     fontconfig
 
+# Power profiles: the base image's tuned-ppd provides the power-profiles-daemon
+# D-Bus API Omarchy talks to, so power-profiles-daemon itself is not installed
+# (the two conflict).
+
 # --- Nice to have: whatever is unavailable on Fedora is skipped --------------
 # (Omarchy calls these from its menus, bar and keybindings.)
-dnf5 -y install "${NOKERNEL[@]}" --setopt=install_weak_deps=False --skip-unavailable \
+# --skip-broken: a package that conflicts with the base image is left out
+# instead of failing the build.
+dnf5 -y install "${NOKERNEL[@]}" --setopt=install_weak_deps=False --skip-unavailable --skip-broken \
     hyprpicker hyprsunset hyprland-guiutils hyprlock hypridle hyprpolkitagent \
     xdg-terminal-exec gum \
     grim slurp wtype satty cliphist \
     playerctl pamixer pavucontrol \
-    power-profiles-daemon upower \
+    upower \
     bluez bluez-tools \
-    btop fastfetch bat eza fd-find ripgrep fzf zoxide tmux starship \
+    btop fastfetch bat eza fd-find ripgrep fzf zoxide tmux \
     nautilus gvfs-mtp gvfs-smb gvfs-nfs udisks2 \
-    imagemagick ffmpegthumbnailer \
+    ImageMagick ffmpegthumbnailer \
     qt6-qtmultimedia qt6-qtimageformats qt6-qt5compat \
-    adwaita-cursor-theme adwaita-icon-theme gnome-themes-extra \
+    adwaita-cursor-theme adwaita-icon-theme \
     google-noto-emoji-fonts fontawesome-fonts-all jetbrains-mono-fonts-all \
     xdg-user-dirs xdg-utils plocate ddcutil \
     chromium
