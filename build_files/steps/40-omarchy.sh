@@ -84,6 +84,14 @@ if compgen -G 'migrations/*.sh' >/dev/null; then
     for m in migrations/*.sh; do touch "/etc/skel/.local/state/omarchy/migrations/${m##*/}"; done
 fi
 
+# Omarchy's own launchers (Terminal, Browser, Agent, Activity Monitor) are what
+# the dock pins by default. System-wide, so users that predate the image get
+# them too – without them the dock only shows the app grid button.
+for launcher in applications/omarchy-*.desktop "applications/Activity Monitor.desktop"; do
+    [[ -f ${launcher} ]] && install -Dm644 "${launcher}" "/usr/share/applications/${launcher##*/}"
+done
+test -f /usr/share/applications/omarchy-terminal.desktop
+
 # --- Session / XDG defaults --------------------------------------------------
 install -Dm644 default/uwsm/env.d/10-omarchy /usr/share/uwsm/env.d/10-omarchy
 install -Dm644 default/environment.d/10-omarchy-fcitx.conf /usr/lib/environment.d/10-omarchy-fcitx.conf
