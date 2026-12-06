@@ -96,6 +96,10 @@ for policy in default/polkit/*.policy; do
     [[ -f ${policy} ]] && install -Dm644 "${policy}" "/usr/share/polkit-1/actions/${policy##*/}"
 done
 
+# Omarchy's own XKB option (Shift + Caps Lock = Compose), used by its Hyprland
+# keyboard config. libxkbcommon reads /etc/xkb before the system rules.
+cp -a etc/xkb /etc/
+
 # systemd user units (Omarchy enables the ones it wants on first login)
 install -d /usr/lib/systemd/user
 for unit in default/systemd/user/*.service default/systemd/user/*.timer; do

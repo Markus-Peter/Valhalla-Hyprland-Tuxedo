@@ -56,6 +56,27 @@ if [[ ! -f /usr/share/wayland-sessions/hyprland.desktop ]]; then
         > /usr/share/wayland-sessions/hyprland.desktop
 fi
 
+# --- Keyboard: German by default ---------------------------------------------
+# One place for console, login screen and Hyprland: Omarchy's Hyprland config
+# reads XKBLAYOUT from /etc/vconsole.conf. Machines that already have their own
+# layout (set by the installer or localectl) keep it – /etc changes made on the
+# machine win over the image.
+cat > /etc/vconsole.conf <<'EOF'
+KEYMAP=de
+XKBLAYOUT=de
+EOF
+install -d /etc/X11/xorg.conf.d
+cat > /etc/X11/xorg.conf.d/00-keyboard.conf <<'EOF'
+Section "InputClass"
+        Identifier "system-keyboard"
+        MatchIsKeyboard "on"
+        Option "XkbLayout" "de"
+EndSection
+EOF
+# Sway (fallback session) doesn't read either of those
+install -d /etc/sway/config.d
+printf 'input type:keyboard xkb_layout de\n' > /etc/sway/config.d/10-valhalla-keyboard.conf
+
 # --- Layer grouping for rechunking -----------------------------------------
 if [[ -d /usr/lib/opt/tuxedo-control-center ]]; then
     bash "${CTX}/build_files/component.sh" tuxedo-control-center /usr/lib/opt/tuxedo-control-center
