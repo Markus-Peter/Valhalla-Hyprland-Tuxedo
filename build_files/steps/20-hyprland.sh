@@ -24,7 +24,6 @@ bash "${CTX}/build_files/component.sh" hyprland-titlebars /usr/lib/omarchy-hyprl
 
 # --- Core: the build fails if any of these can't be installed -----------------
 dnf5 -y install "${NOKERNEL[@]}" \
-    quickshell \
     uwsm \
     xdg-desktop-portal-hyprland \
     xdg-desktop-portal-gtk \
@@ -37,12 +36,33 @@ dnf5 -y install "${NOKERNEL[@]}" \
     gnome-keyring \
     polkit \
     python3 python3-gobject \
-    qt6-qtwayland qt6-qtsvg qt6-qtdeclarative \
+    qt6-qtbase qt6-qtbase-gui qt6-qtwayland qt6-qtsvg qt6-qtdeclarative \
+    jemalloc pipewire-libs polkit-libs pam libdrm mesa-libgbm mesa-libEGL libxcb glib2 \
     fontconfig
 
 # Power profiles: the base image's tuned-ppd provides the power-profiles-daemon
 # D-Bus API Omarchy talks to, so power-profiles-daemon itself is not installed
 # (the two conflict).
+
+# --- Quickshell: Omarchy's build (commit + patches) from the build stage ------
+# It uses Qt's private API, so the Qt here must be exactly the one it was built
+# against.
+rpm -q qt6-qtbase qt6-qtdeclarative qt6-qtwayland qt6-qtsvg | sed 's/\.[^.]*$//' > /tmp/qt-here.nevra
+if ! diff -u /quickshell/qt.nevra /tmp/qt-here.nevra; then
+    echo "::error::Qt in the image differs from the Qt Quickshell was built against (see diff above)"
+    exit 1
+fi
+cp -a /quickshell/root/. /
+: > /tmp/qs-ldd.txt
+for f in /usr/bin/quickshell $(find /usr/lib64/qt6/qml/Quickshell -name '*.so'); do
+    ldd "${f}" | sed "s|^|${f}: |" >> /tmp/qs-ldd.txt
+done
+if grep 'not found' /tmp/qs-ldd.txt; then
+    echo "::error::Quickshell has unresolved libraries (above)"
+    exit 1
+fi
+/usr/bin/quickshell --version || true
+bash "${CTX}/build_files/component.sh" quickshell /usr/lib64/qt6/qml/Quickshell
 
 # --- Nice to have: whatever is unavailable on Fedora is skipped --------------
 # (Omarchy calls these from its menus, bar and keybindings.)
@@ -83,4 +103,4 @@ for cmd in gum hyprpicker hyprsunset grim slurp satty cliphist playerctl btop \
     command -v "${cmd}" >/dev/null || echo "::notice::not available: ${cmd}"
 done
 
-rpm -q hyprland quickshell uwsm xdg-desktop-portal-hyprland sddm
+rpm -q hyprland uwsm xdg-desktop-portal-hyprland sddm

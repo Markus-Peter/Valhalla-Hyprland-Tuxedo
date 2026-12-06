@@ -16,4 +16,6 @@ repo_gpgcheck=0
 enabled=1
 enabled_metadata=1
 skip_if_unavailable=False
+# Quickshell is built from source (build-quickshell.sh), not taken from here
+excludepkgs=quickshell*
 EOF

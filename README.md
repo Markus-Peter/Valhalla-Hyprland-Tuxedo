@@ -7,7 +7,8 @@ An immutable (bootc / atomic) Fedora image for the **TUXEDO InfinityBook Pro AMD
 | Part | Where it comes from |
 |---|---|
 | Base | Fedora Sway Atomic 45 (`quay.io/fedora-ostree-desktops/sway-atomic`) – only as a Wayland base: SDDM, PipeWire, NetworkManager, portals |
-| Hyprland 0.57 | COPR [nett00n/hyprland](https://copr.fedorainfracloud.org/coprs/nett00n/hyprland/) (+ Quickshell, uwsm, portal) |
+| Hyprland 0.57 | COPR [nett00n/hyprland](https://copr.fedorainfracloud.org/coprs/nett00n/hyprland/) (+ uwsm, portal) |
+| Quickshell | **built during the build** from the exact commit + patches Omarchy uses (`build_files/patches/quickshell/`) |
 | Desktop shell, Lua config, themes | [Omarchy](https://github.com/omacom/omarchy) 4.6.0 (MIT), pinned in `build_files/versions.env` |
 | Window titlebars (min / max / close) | [omarchy-hyprland-titlebars](https://github.com/omacom/omarchy-hyprland-titlebars), **compiled during the build against the exact Hyprland in the image** |
 | TUXEDO | kernel modules built into the image + TUXEDO Control Center (same as Valhalla-COSMIC) |
@@ -19,6 +20,7 @@ An immutable (bootc / atomic) Fedora image for the **TUXEDO InfinityBook Pro AMD
 |---|---|
 | `Containerfile` | Stage 1 builds the titlebar plugin, stage 2 the OS image |
 | `build_files/versions.env` | Pinned versions: Hyprland series, Omarchy commit, titlebars, backgrounds |
+| `build_files/build-quickshell.sh` | Quickshell build stage (Omarchy's commit + patches); records the Qt it was built against |
 | `build_files/build-titlebars.sh` | Plugin build stage; records the Hyprland build it was compiled against |
 | `build_files/steps/00-repos.sh` | Hyprland COPR, TUXEDO, RPM Fusion |
 | `build_files/steps/10-codecs.sh` | Full codecs |
@@ -51,6 +53,10 @@ Roll back any time: `sudo bootc rollback` (or pick the previous entry in the boo
 > The GitHub package (`ghcr.io/…/valhalla-hyprland-tuxedo`) must be **public** for `bootc switch` to work without a login: GitHub → your profile → Packages → valhalla-hyprland-tuxedo → Package settings → Change visibility.
 
 Secure Boot must be off (the TUXEDO modules aren't signed with a trusted key).
+
+## Something broken?
+
+Run `valhalla-debug` (from a text console with Ctrl+Alt+F3, or the Sway session) – it writes one text file with the logs needed.
 
 ## Known gaps (stage 1)
 

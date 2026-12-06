@@ -11,7 +11,7 @@ BASE=(
     xdg-desktop-portal flatpak bootc rpm-ostree
 )
 FULL=(
-    hyprland quickshell uwsm xdg-desktop-portal-hyprland
+    hyprland uwsm xdg-desktop-portal-hyprland
     sddm foot jq perl lua
 )
 
@@ -22,6 +22,9 @@ missing=()
 for p in "${CORE[@]}"; do
     rpm -q --whatprovides "${p}" >/dev/null 2>&1 || missing+=("${p}")
 done
+
+# Quickshell is built from source, not an RPM
+[[ ${1:-full} == full ]] && { [[ -x /usr/bin/quickshell ]] || missing+=(quickshell); }
 
 if ((${#missing[@]})); then
     echo "::error::Core packages missing: ${missing[*]}"
