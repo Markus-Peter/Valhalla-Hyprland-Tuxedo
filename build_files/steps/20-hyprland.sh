@@ -14,8 +14,9 @@ test "$(rpm -q hyprland)" = "${HYPR_NEVRA}"
 # Titlebar plugin from the build stage
 cp -a /titlebars/root/. /
 PLUGIN=/usr/lib/omarchy-hyprland-titlebars/titlebars.so
-if ldd "${PLUGIN}" | grep -q 'not found'; then
-    ldd "${PLUGIN}"
+ldd "${PLUGIN}" > /tmp/titlebars-ldd.txt
+if grep -q 'not found' /tmp/titlebars-ldd.txt; then
+    cat /tmp/titlebars-ldd.txt
     echo "::error::titlebars.so has unresolved libraries"
     exit 1
 fi

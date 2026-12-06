@@ -14,7 +14,7 @@ latest_asset() {
         | grep -oE '"browser_download_url": *"[^"]+"' \
         | cut -d'"' -f4 \
         | grep -E "$2" \
-        | head -n1
+        | sed -n 1p   # not head: it would SIGPIPE the pipeline
 }
 
 for font in JetBrainsMono; do
@@ -24,5 +24,7 @@ for font in JetBrainsMono; do
     curl -fsSL "${URL}" | tar -xJ -C "/usr/share/fonts/nerd-fonts/${font}"
 done
 fc-cache -f /usr/share/fonts
-fc-list | grep -q 'JetBrainsMono Nerd Font'
+# (no 'fc-list | grep -q': grep quitting early kills fc-list with SIGPIPE under pipefail)
+fc-list : family > /tmp/font-families.txt
+grep -q 'JetBrainsMono Nerd Font' /tmp/font-families.txt
 bash "${CTX}/build_files/component.sh" nerd-fonts /usr/share/fonts/nerd-fonts
