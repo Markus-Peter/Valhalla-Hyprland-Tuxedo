@@ -1,0 +1,4 @@
+#!/usr/bin/bash
+# omarchy:summary=Remove packages (Valhalla: not on an image-based system)
+echo "Valhalla is image-based: packages are removed from the image, not from this computer." >&2
+exit 1

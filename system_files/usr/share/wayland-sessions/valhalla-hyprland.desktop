@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Valhalla (Hyprland)
+Comment=Hyprland with Omarchy's desktop, managed by uwsm
+Exec=uwsm start -g -1 -e -D Hyprland hyprland.desktop
+TryExec=uwsm
+Type=Application
+DesktopNames=Hyprland

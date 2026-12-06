@@ -1,0 +1,17 @@
+#!/usr/bin/bash
+# omarchy:summary=Check whether a Valhalla image update is available
+# Valhalla: asks bootc instead of pacman. Prints the update and exits 0 when
+# one is available, exits 1 otherwise (same contract as Omarchy's version).
+set -uo pipefail
+status=$(bootc status --format=json 2>/dev/null) || { echo "Valhalla is up to date"; exit 1; }
+staged=$(jq -r '.status.staged.image.image.image // empty' <<<"${status}")
+cached=$(jq -r '.status.booted.cachedUpdate.version // .status.booted.cachedUpdate.imageDigest // empty' <<<"${status}")
+if [[ -n ${staged} ]]; then
+    echo "valhalla update downloaded – reboot to apply"
+    exit 0
+elif [[ -n ${cached} ]]; then
+    echo "valhalla ${cached}"
+    exit 0
+fi
+echo "Valhalla is up to date"
+exit 1

@@ -1,0 +1,72 @@
+# Valhalla Hyprland (TUXEDO)
+
+An immutable (bootc / atomic) Fedora image for the **TUXEDO InfinityBook Pro AMD Gen10**, with **Hyprland** and **Omarchy's desktop** on top – the sibling of [Valhalla-COSMIC](https://github.com/Markus-Peter/Valhalla-COSMIC).
+
+**Stage 1 – the desktop first.** This image deliberately ships almost no apps yet. The goal is a beautiful, working desktop: bar, dock, launcher, notifications, lock screen, themes, and windows with **minimize / maximize / close** buttons. Apps, dictation (Superwhisper) and the agentic tooling follow once that is right.
+
+| Part | Where it comes from |
+|---|---|
+| Base | Fedora Sway Atomic 45 (`quay.io/fedora-ostree-desktops/sway-atomic`) – only as a Wayland base: SDDM, PipeWire, NetworkManager, portals |
+| Hyprland 0.57 | COPR [nett00n/hyprland](https://copr.fedorainfracloud.org/coprs/nett00n/hyprland/) (+ Quickshell, uwsm, portal) |
+| Desktop shell, Lua config, themes | [Omarchy](https://github.com/omacom/omarchy) 4.6.0 (MIT), pinned in `build_files/versions.env` |
+| Window titlebars (min / max / close) | [omarchy-hyprland-titlebars](https://github.com/omacom/omarchy-hyprland-titlebars), **compiled during the build against the exact Hyprland in the image** |
+| TUXEDO | kernel modules built into the image + TUXEDO Control Center (same as Valhalla-COSMIC) |
+| Codecs | full ffmpeg + GStreamer (RPM Fusion) |
+
+## How it is put together
+
+| Path | What |
+|---|---|
+| `Containerfile` | Stage 1 builds the titlebar plugin, stage 2 the OS image |
+| `build_files/versions.env` | Pinned versions: Hyprland series, Omarchy commit, titlebars, backgrounds |
+| `build_files/build-titlebars.sh` | Plugin build stage; records the Hyprland build it was compiled against |
+| `build_files/steps/00-repos.sh` | Hyprland COPR, TUXEDO, RPM Fusion |
+| `build_files/steps/10-codecs.sh` | Full codecs |
+| `build_files/steps/20-hyprland.sh` | Hyprland (exact build), plugin, Quickshell, runtime tools |
+| `build_files/steps/30-tuxedo.sh` | TUXEDO modules for the image kernel + TCC |
+| `build_files/steps/40-omarchy.sh` | Omarchy installed into `/usr/share/omarchy` + `/etc/skel`, Valhalla tweaks |
+| `build_files/steps/45-fonts.sh` | JetBrains Mono Nerd Font |
+| `build_files/steps/60-system.sh` | Login screen, services, signing policy, branding |
+| `build_files/overrides/` | Fedora/bootc versions of Omarchy commands that would call `pacman` |
+
+### Valhalla changes to Omarchy
+
+- **Floating is the default layout** for every workspace → titlebars with minimize / maximize / close, and the dock. `Super + L` switches a workspace to tiling or scrolling; `Super + M` minimizes to the dock.
+- **Updates** (`omarchy-update`, the update indicator) use `bootc` – the whole image is replaced, the old one stays in the boot menu.
+- **Installing packages** from Omarchy's menu is not possible on an image-based system; it says so. Apps → Flatpak, CLI tools → Distrobox, or add them to the image.
+
+## Try it
+
+**In a VM first** (virt-manager): install any Fedora Atomic ISO (e.g. Fedora Sway Atomic 45), then:
+
+```bash
+sudo bootc switch ghcr.io/markus-peter/valhalla-hyprland-tuxedo:latest
+systemctl reboot
+```
+
+At the login screen choose **Valhalla (Hyprland)**. The first login runs Omarchy's first-run setup (theme, folders) – give it a few seconds.
+
+Roll back any time: `sudo bootc rollback` (or pick the previous entry in the boot menu).
+
+> The GitHub package (`ghcr.io/…/valhalla-hyprland-tuxedo`) must be **public** for `bootc switch` to work without a login: GitHub → your profile → Packages → valhalla-hyprland-tuxedo → Package settings → Change visibility.
+
+Secure Boot must be off (the TUXEDO modules aren't signed with a trusted key).
+
+## Known gaps (stage 1)
+
+- Login screen is plain SDDM, not Omarchy's own login/boot splash.
+- Omarchy menu entries that install apps or use Arch tools (pacman, AUR, Limine, Snapper) don't work here.
+- The terminal shell is Fedora's `.bashrc`, not Omarchy's.
+- No apps beyond the essentials (foot, Nautilus, Chromium) – on purpose.
+
+## Image signing (optional, same as Valhalla-COSMIC)
+
+```bash
+cosign generate-key-pair
+gh secret set SIGNING_SECRET < cosign.key
+git add cosign.pub && git commit -m "Add cosign public key" && git push
+```
+
+## Credits
+
+Desktop shell, configuration, themes and scripts: [Omarchy](https://github.com/omacom/omarchy) by DHH and contributors (MIT). Titlebars: fork of Hypr Development's hyprbars (BSD-3-Clause) by the Omarchy team (MIT). Hyprland packages: COPR nett00n/hyprland.

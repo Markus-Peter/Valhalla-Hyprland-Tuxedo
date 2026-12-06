@@ -1,0 +1,111 @@
+#!/usr/bin/bash
+# System files, /opt relocation, login screen, services, signing policy, cleanup.
+set -euxo pipefail
+
+# --- Copy system_files into the image ---------------------------------------
+cp -a "${CTX}/system_files/." /
+
+# --- /opt → /usr/lib/opt ----------------------------------------------------
+# On atomic systems /opt -> /var/opt, and /var is NOT updated by image updates.
+# Move everything RPMs put there into /usr and link it back at boot.
+if [[ -d /var/opt ]] && [[ -n "$(ls -A /var/opt)" ]]; then
+    mkdir -p /usr/lib/opt
+    echo "d /var/opt 0755 root root -" > /usr/lib/tmpfiles.d/valhalla-opt.conf
+    for dir in /var/opt/*; do
+        name=$(basename "${dir}")
+        mv "${dir}" "/usr/lib/opt/${name}"
+        echo "L+ /var/opt/${name} - - - - /usr/lib/opt/${name}" >> /usr/lib/tmpfiles.d/valhalla-opt.conf
+    done
+    cat /usr/lib/tmpfiles.d/valhalla-opt.conf
+fi
+
+# SELinux: label /usr/lib/opt exactly like /opt. Without this everything there
+# is lib_t, and systemd may not start services from lib_t files (TCC's tccd).
+dnf5 -y install --setopt=install_weak_deps=False policycoreutils-python-utils
+semanage fcontext -a -e /opt /usr/lib/opt
+TCCD=/usr/lib/opt/tuxedo-control-center/resources/dist/tuxedo-control-center/data/service/tccd
+LABEL=$(matchpathcon -n "${TCCD}")
+echo "tccd will be labelled: ${LABEL}"
+if [[ "${LABEL}" == *":lib_t:"* ]]; then
+    echo "::error::tccd would still be labelled lib_t – TCC service would not start"
+    exit 1
+fi
+
+# --- Login screen -----------------------------------------------------------
+bash "${CTX}/build_files/check-desktop.sh" full
+# Fedora enables the display manager at install time (presets), not in the
+# image. Systems that arrive via `bootc switch` would otherwise boot to a text
+# console. Make it part of the image.
+systemctl enable --force sddm.service
+systemctl set-default graphical.target
+ls -l /etc/systemd/system/display-manager.service
+test -e /etc/systemd/system/display-manager.service
+
+# Valhalla is the session SDDM starts with (it remembers your choice after that)
+install -d /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/10-valhalla.conf <<'EOF'
+[General]
+DefaultSession=valhalla-hyprland.desktop
+EOF
+test -f /usr/share/wayland-sessions/valhalla-hyprland.desktop
+# uwsm starts the "hyprland.desktop" entry; the Hyprland package normally ships it
+if [[ ! -f /usr/share/wayland-sessions/hyprland.desktop ]]; then
+    echo "::warning::hyprland.desktop missing from the Hyprland package – adding one"
+    ls /usr/share/wayland-sessions/
+    printf '[Desktop Entry]\nName=Hyprland\nExec=Hyprland\nType=Application\nDesktopNames=Hyprland\n' \
+        > /usr/share/wayland-sessions/hyprland.desktop
+fi
+
+# --- Layer grouping for rechunking -----------------------------------------
+if [[ -d /usr/lib/opt/tuxedo-control-center ]]; then
+    bash "${CTX}/build_files/component.sh" tuxedo-control-center /usr/lib/opt/tuxedo-control-center
+fi
+
+# --- Services ---------------------------------------------------------------
+systemctl enable tccd.service tccd-sleep.service
+systemctl enable power-profiles-daemon.service 2>/dev/null || true
+systemctl enable bluetooth.service 2>/dev/null || true
+# Automatic updates: download + stage in the background, applied on the next
+# reboot you choose (never reboots on its own)
+if [[ -f /etc/rpm-ostreed.conf ]] && grep -qE '^#?AutomaticUpdatePolicy=' /etc/rpm-ostreed.conf; then
+    sed -i -E 's/^#?AutomaticUpdatePolicy=.*/AutomaticUpdatePolicy=stage/' /etc/rpm-ostreed.conf
+else
+    printf '[Daemon]\nAutomaticUpdatePolicy=stage\n' > /etc/rpm-ostreed.conf
+fi
+systemctl enable rpm-ostreed-automatic.timer
+
+# --- Image signature policy (only once cosign.pub is committed) -------------
+IMAGE_VENDOR=${IMAGE_VENDOR,,}   # registry paths are lowercase
+if [[ -f "${CTX}/cosign.pub" ]]; then
+    install -Dm644 "${CTX}/cosign.pub" "/etc/pki/containers/${IMAGE_NAME}.pub"
+    cat > "/etc/containers/registries.d/${IMAGE_NAME}.yaml" <<EOF
+docker:
+  ghcr.io/${IMAGE_VENDOR}/${IMAGE_NAME}:
+    use-sigstore-attachments: true
+EOF
+    POLICY=/etc/containers/policy.json
+    if [[ ! -f "${POLICY}" ]]; then
+        if [[ -f /usr/share/containers/policy.json ]]; then
+            cp /usr/share/containers/policy.json "${POLICY}"
+        else
+            echo '{"default":[{"type":"insecureAcceptAnything"}],"transports":{"docker":{}}}' > "${POLICY}"
+        fi
+    fi
+    jq --arg img "ghcr.io/${IMAGE_VENDOR}/${IMAGE_NAME}" \
+       --arg key "/etc/pki/containers/${IMAGE_NAME}.pub" \
+       '.transports.docker[$img] = [{"type":"sigstoreSigned","keyPath":$key,"signedIdentity":{"type":"matchRepository"}}]' \
+       "${POLICY}" > /tmp/policy.json
+    mv /tmp/policy.json "${POLICY}"
+else
+    echo "::warning::cosign.pub not in repo – image signature policy not installed"
+fi
+
+# --- os-release branding ----------------------------------------------------
+sed -i \
+    -e 's/^VARIANT=.*/VARIANT="Valhalla Hyprland"/' \
+    -e 's/^VARIANT_ID=.*/VARIANT_ID=valhalla-hyprland/' \
+    /usr/lib/os-release
+
+# --- Cleanup ----------------------------------------------------------------
+dnf5 clean all
+rm -rf /var/log/dnf5* /var/lib/dnf /tmp/* || true

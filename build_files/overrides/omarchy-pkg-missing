@@ -1,0 +1,8 @@
+#!/usr/bin/bash
+# omarchy:summary=Succeed when any of the packages is missing (Valhalla: RPM or command)
+for pkg in "$@"; do
+    if ! rpm -q -- "${pkg}" &>/dev/null && ! command -v -- "${pkg%-bin}" &>/dev/null; then
+        exit 0
+    fi
+done
+exit 1

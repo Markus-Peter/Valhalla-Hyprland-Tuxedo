@@ -1,0 +1,7 @@
+#!/usr/bin/bash
+# omarchy:summary=Check that packages are installed (Valhalla: RPM or command)
+# Arch and Fedora names often differ, so a command of that name counts too.
+for pkg in "$@"; do
+    rpm -q -- "${pkg}" &>/dev/null || command -v -- "${pkg%-bin}" &>/dev/null || exit 1
+done
+exit 0

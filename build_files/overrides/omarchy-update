@@ -1,0 +1,17 @@
+#!/usr/bin/bash
+# omarchy:summary=Update the system (Valhalla: whole-image update with bootc)
+# omarchy:alias=omarchy up
+# Valhalla replaces Omarchy's pacman-based update. The system is one signed
+# image: bootc downloads the new one and it is used from the next reboot on.
+# The previous image stays in the boot menu (sudo bootc rollback).
+set -e
+echo "Checking for a new Valhalla image…"
+sudo bootc upgrade
+echo
+if command -v flatpak >/dev/null; then
+    echo "Updating Flatpak apps…"
+    flatpak update -y --noninteractive || true
+fi
+echo
+echo "Done. A downloaded update is applied when you reboot."
+[[ ${1:-} == -y ]] || read -n1 -rsp "Press any key to close…" || true
