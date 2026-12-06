@@ -25,8 +25,11 @@ cd "${WORK}"
 curl -fsSL "${AUTH[@]}" -o omarchy.tar.gz \
     "https://github.com/omacom/omarchy/archive/${OMARCHY_COMMIT}.tar.gz"
 tar -xzf omarchy.tar.gz
-SRC=$(find "${WORK}" -maxdepth 1 -type d -name 'omarchy-*' | head -n1)
-test -d "${SRC}/shell" && test -d "${SRC}/default/hypr" && test -d "${SRC}/bin"
+SRC="${WORK}/omarchy-${OMARCHY_COMMIT}"
+ls "${WORK}"
+test -d "${SRC}/shell"
+test -d "${SRC}/default/hypr"
+test -d "${SRC}/bin"
 
 curl -fsSL -o backgrounds.tar.gz \
     "https://github.com/omacom/omarchy-themes-backgrounds/archive/refs/tags/v${OMARCHY_BACKGROUNDS_VERSION}.tar.gz"
