@@ -1,0 +1,54 @@
+#!/usr/bin/bash
+# Starts the Valhalla (Hyprland) session.
+#
+# Omarchy's user config normally comes from /etc/skel, which only reaches users
+# created AFTER this image was installed. Anyone who arrived with
+# `bootc switch` (user created on the previous system) has none – Hyprland then
+# starts with its own empty example config: no bar, no dock, no Omarchy
+# keybindings. So seed it here, once, before Hyprland starts. Existing files are
+# never overwritten, except a Hyprland config that isn't Omarchy's, which is
+# kept as a backup.
+
+OMA=/usr/share/omarchy
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
+LOG="${STATE}/valhalla-session.log"
+mkdir -p "${STATE}" "${CONF}"
+
+{
+    echo "[$(date '+%F %T')] valhalla-session starting"
+
+    # 1. Hyprland's entry point must be Omarchy's
+    hypr_lua="${CONF}/hypr/hyprland.lua"
+    if [[ -f ${hypr_lua} ]] && ! grep -q 'default/hypr/bootstrap.lua' "${hypr_lua}"; then
+        backup="${hypr_lua}.before-valhalla.$(date +%s)"
+        mv -f "${hypr_lua}" "${backup}"
+        echo "moved non-Omarchy Hyprland config to ${backup}"
+    fi
+    if [[ -f ${CONF}/hypr/hyprland.conf ]] && [[ ! -f ${hypr_lua} ]]; then
+        mv -f "${CONF}/hypr/hyprland.conf" "${CONF}/hypr/hyprland.conf.before-valhalla.$(date +%s)"
+        echo "moved legacy hyprland.conf aside"
+    fi
+
+    # 2. Every shipped user config that is still missing (never overwrites)
+    if [[ -d ${OMA}/config ]]; then
+        cp -r --update=none "${OMA}/config/." "${CONF}/" && echo "user config seeded from ${OMA}/config"
+    fi
+
+    # 3. First-time state: this release's migrations count as done, and new
+    #    workspaces start floating (titlebars with min / max / close + dock)
+    if [[ ! -d ${STATE}/migrations ]]; then
+        mkdir -p "${STATE}/migrations"
+        for m in "${OMA}"/migrations/*.sh; do
+            [[ -f ${m} ]] && touch "${STATE}/migrations/${m##*/}"
+        done
+        echo "migrations marked done"
+    fi
+    if [[ ! -f ${STATE}/workspace-layouts/default.lua ]]; then
+        mkdir -p "${STATE}/workspace-layouts"
+        printf 'o.workspace_mode({ default = "floating" })\n' > "${STATE}/workspace-layouts/default.lua"
+        echo "default workspace layout: floating"
+    fi
+} >> "${LOG}" 2>&1
+
+exec uwsm start -g -1 -e -D Hyprland hyprland.desktop

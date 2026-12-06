@@ -46,7 +46,7 @@ sudo bootc switch ghcr.io/markus-peter/valhalla-hyprland-tuxedo:latest
 systemctl reboot
 ```
 
-At the login screen choose **Valhalla (Hyprland)**. The first login runs Omarchy's first-run setup (theme, folders) – give it a few seconds.
+At the login screen choose **Valhalla (Hyprland)** – not the plain "Hyprland" entries. On your first login it adds Omarchy's config to your home folder (users created before switching never got it from `/etc/skel`); existing files are kept, and a non-Omarchy Hyprland config is saved as `hyprland.lua.before-valhalla.*`. Then Omarchy's first-run setup runs (theme, folders) – give it a few seconds.
 
 Roll back any time: `sudo bootc rollback` (or pick the previous entry in the boot menu).
 
