@@ -72,6 +72,8 @@ dnf5 -y install "${NOKERNEL[@]}" --setopt=install_weak_deps=False --skip-unavail
     hyprpicker hyprsunset hyprland-guiutils hyprlock hypridle hyprpolkitagent \
     xdg-terminal-exec gum \
     grim slurp wtype satty cliphist \
+    tesseract tesseract-langpack-deu tesseract-langpack-eng zbar wf-recorder gpu-screen-recorder \
+    gh fwupd \
     playerctl pamixer pavucontrol \
     upower \
     bluez bluez-tools \

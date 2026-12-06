@@ -139,6 +139,10 @@ if [[ -d applications/icons ]]; then
 fi
 
 # --- Valhalla changes on top of Omarchy -------------------------------------
+# Menu: Arch-only entries removed, GUI apps re-pointed at Flatpaks, entries
+# that need an optional command only shown when it's there (menu-patch.py)
+python3 "${CTX}/build_files/menu-patch.py" "${OMA}/default/omarchy/omarchy-menu.jsonc"
+
 # Fedora-atomic versions of the commands that would otherwise call pacman
 for override in "${CTX}"/build_files/overrides/*; do
     install -Dm755 "${override}" "/usr/bin/${override##*/}"

@@ -1,0 +1,10 @@
+#!/usr/bin/bash
+# omarchy:summary=Install packages (Valhalla: not on an image-based system)
+# Valhalla's /usr is read-only and comes from the image. Packages are added to
+# the image itself (build_files in the Valhalla-Hyprland-Tuxedo repo); apps go
+# in as Flatpaks, CLI tools in a Distrobox or with Homebrew.
+omarchy-pkg-missing "$@" || exit 0
+msg="Can't install $* here: Valhalla is image-based. Use Flatpak / Distrobox, or add it to the image."
+echo "${msg}" >&2
+command -v notify-send >/dev/null && notify-send -a Valhalla "Not installed" "${msg}" || true
+exit 1

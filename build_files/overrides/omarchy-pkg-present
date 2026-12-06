@@ -1,7 +1,17 @@
 #!/usr/bin/bash
 # omarchy:summary=Check that packages are installed (Valhalla: RPM or command)
-# Arch and Fedora names often differ, so a command of that name counts too.
+# Arch and Fedora names often differ, so a matching command counts too.
+# Arch package name → command that shows it is there on Valhalla
+declare -A VALHALLA_CMD=(
+    [github-cli]=gh [neovim]=nvim [openssh]=ssh [fwupd]=fwupdmgr
+    [visual-studio-code-bin]=code [sublime-text-4]=subl [zed]=zeditor
+    [tesseract-data-eng]=tesseract [zbar]=zbarimg
+)
+has() {
+    local pkg=$1 cmd=${VALHALLA_CMD[$1]:-${1%-bin}}
+    rpm -q -- "${pkg}" &>/dev/null || command -v -- "${cmd}" &>/dev/null
+}
 for pkg in "$@"; do
-    rpm -q -- "${pkg}" &>/dev/null || command -v -- "${pkg%-bin}" &>/dev/null || exit 1
+    has "${pkg}" || exit 1
 done
 exit 0

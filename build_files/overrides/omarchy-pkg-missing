@@ -1,8 +1,16 @@
 #!/usr/bin/bash
 # omarchy:summary=Succeed when any of the packages is missing (Valhalla: RPM or command)
+# Arch package name → command that shows it is there on Valhalla
+declare -A VALHALLA_CMD=(
+    [github-cli]=gh [neovim]=nvim [openssh]=ssh [fwupd]=fwupdmgr
+    [visual-studio-code-bin]=code [sublime-text-4]=subl [zed]=zeditor
+    [tesseract-data-eng]=tesseract [zbar]=zbarimg
+)
+has() {
+    local pkg=$1 cmd=${VALHALLA_CMD[$1]:-${1%-bin}}
+    rpm -q -- "${pkg}" &>/dev/null || command -v -- "${cmd}" &>/dev/null
+}
 for pkg in "$@"; do
-    if ! rpm -q -- "${pkg}" &>/dev/null && ! command -v -- "${pkg%-bin}" &>/dev/null; then
-        exit 0
-    fi
+    has "${pkg}" || exit 0
 done
 exit 1

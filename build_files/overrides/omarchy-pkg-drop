@@ -1,0 +1,9 @@
+#!/usr/bin/bash
+# omarchy:summary=Remove packages (Valhalla: not on an image-based system)
+# Valhalla's /usr is read-only and comes from the image. Packages are added to
+# the image itself (build_files in the Valhalla-Hyprland-Tuxedo repo); apps go
+# in as Flatpaks, CLI tools in a Distrobox or with Homebrew.
+msg="Can't remove $* here: Valhalla is image-based. Packages come with the image; Flatpaks are removed under Remove."
+echo "${msg}" >&2
+command -v notify-send >/dev/null && notify-send -a Valhalla "Not removed" "${msg}" || true
+exit 1

@@ -1,0 +1,41 @@
+#!/usr/bin/bash
+# Flatpak helper for Valhalla's menu (Install / Remove entries).
+#   valhalla-flatpak install   <app-id>   install from Flathub, for this user
+#   valhalla-flatpak remove    <app-id>   uninstall (system or user)
+#   valhalla-flatpak installed <app-id>   exit 0 if installed (menu checks)
+set -uo pipefail
+
+verb=${1:-}
+app=${2:-}
+[[ -n ${verb} && -n ${app} ]] || { echo "Usage: valhalla-flatpak install|remove|installed <app-id>" >&2; exit 2; }
+
+case "${verb}" in
+    installed)
+        flatpak info --user "${app}" &>/dev/null || flatpak info --system "${app}" &>/dev/null
+        ;;
+    install)
+        # Per-user install: no admin password, and it survives image updates
+        flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+        echo "Installing ${app} from Flathub…"
+        if flatpak install --user -y --noninteractive flathub "${app}"; then
+            echo; echo "Installed. It's in Apps (Super + Space) now."
+            command -v omarchy-menu >/dev/null && omarchy-menu refresh &>/dev/null || true
+        else
+            echo; echo "Install failed (see above)."
+        fi
+        ;;
+    remove)
+        echo "Removing ${app}…"
+        if flatpak info --user "${app}" &>/dev/null; then
+            flatpak uninstall --user -y --noninteractive "${app}"
+        else
+            flatpak uninstall --system -y --noninteractive "${app}"
+        fi
+        flatpak uninstall --user -y --noninteractive --unused &>/dev/null || true
+        command -v omarchy-menu >/dev/null && omarchy-menu refresh &>/dev/null || true
+        ;;
+    *)
+        echo "Unknown action: ${verb}" >&2
+        exit 2
+        ;;
+esac

@@ -35,7 +35,7 @@ An immutable (bootc / atomic) Fedora image for the **TUXEDO InfinityBook Pro AMD
 
 - **Floating is the default layout** for every workspace → titlebars with minimize / maximize / close, and the dock. `Super + L` switches a workspace to tiling or scrolling; `Super + M` minimizes to the dock.
 - **Updates** (`omarchy-update`, the update indicator) use `bootc` – the whole image is replaced, the old one stays in the boot menu.
-- **Installing packages** from Omarchy's menu is not possible on an image-based system; it says so. Apps → Flatpak, CLI tools → Distrobox, or add them to the image.
+- **Menu** (`build_files/menu-patch.py`): every entry was checked. Install / Remove for GUI apps (browsers, editors, chat, games) use **Flatpaks from Flathub**, installed per user (`valhalla-flatpak`); Claude Code and OpenCode use their official installers into your home folder (`valhalla-install-ai-cli`). Entries that only make sense on Arch (pacman/AUR packages, kernels, release channels, snapshots, Limine/initramfs, input-method packages, region mirrors) are removed. Entries that need an optional tool (OCR, QR, screen recording) only show when it's installed. Under Setup → Defaults only installed browsers / terminals / editors are offered.
 
 ## Try it
 
