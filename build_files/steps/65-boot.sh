@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# Boot look: the GRUB menu (bigger fonts, logo, theme colours, 5 s) and the
+# Boot look: the GRUB menu (bigger fonts, logo, theme colours, 7 s) and the
 # boot splash (Valhalla logo in white, spinner under it).
 # Runs after 60-system.sh, which has copied system_files (logo, GRUB theme,
 # valhalla-grub-sync) into the image.
@@ -48,10 +48,17 @@ T=$(mktemp -d)
 mkdir -p "${T}/grub2"
 sed -e "s#^BOOT=/boot/grub2#BOOT=${T}/grub2#" /usr/libexec/valhalla-grub-sync > "${T}/sync"
 bash "${T}/sync"
-for f in custom.cfg valhalla/theme.txt valhalla/logo.png valhalla/select_c.png valhalla/menu.pf2 valhalla/small.pf2; do
+for f in custom.cfg valhalla/theme.txt valhalla/logo.jpg valhalla/select_c.jpg valhalla/menu.pf2 valhalla/small.pf2; do
     test -s "${T}/grub2/${f}"
 done
-file "${T}/grub2/valhalla/logo.png" | grep -F '8-bit/color RGBA' > /dev/null
+# Fedora's signed GRUB reads baseline JPEG only (no PNG, no progressive JPEG)
+for f in logo select_c; do
+    file "${T}/grub2/valhalla/${f}.jpg" | grep -F 'JPEG image data' | grep -F 'baseline' > /dev/null
+done
+if grep -n '\.png' "${T}/grub2/valhalla/theme.txt"; then
+    echo "::error::theme.txt uses a PNG – Fedora's signed GRUB can't read it and drops the theme"; exit 1
+fi
+grep -q '^set timeout=7$' "${T}/grub2/custom.cfg"
 if grep -n '@[A-Z]*@' "${T}/grub2/valhalla/theme.txt"; then
     echo "::error::theme.txt has unfilled placeholders (above)"; exit 1
 fi

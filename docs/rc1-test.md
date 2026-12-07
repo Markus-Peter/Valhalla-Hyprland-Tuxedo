@@ -57,7 +57,7 @@ The build log prints one line with the real cost: `Stage 2: <n> packages, <n> Mi
 ## 4. To verify for the ISO (no change yet)
 
 - After a first login as a **new** user: do `~/Documents`, `~/Downloads`, `~/Pictures` exist? (`xdg-user-dirs` is installed; under Hyprland nothing may start it.) If not, `valhalla-session` should run `xdg-user-dirs-update`.
-- GRUB menu: visible for 5 seconds (`valhalla-grub-sync`, already in the image).
+- GRUB menu: visible for 7 seconds with the logo and theme colours (`valhalla-grub-sync`). Images are JPEG: the signed GRUB has no PNG reader.
 
 ## 5. Planned next, not in this build
 
