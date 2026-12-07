@@ -1,0 +1,24 @@
+#!/usr/bin/bash
+# Runs at boot (valhalla-flatpak-setup.service) until it has succeeded once:
+#  - Flathub as a system remote, unfiltered (Fedora's flathub entry, if any,
+#    is a filtered subset)
+#  - Bazaar, the Flatpak app store, installed system-wide
+# Needs network; if that fails it simply runs again on the next boot.
+set -euo pipefail
+
+STAMP=/var/lib/valhalla/flatpak-setup.done
+APPS=(io.github.kolunmi.Bazaar)
+
+if flatpak remotes --system --columns=name | grep -qx flathub; then
+    flatpak remote-modify --system --no-filter --enable flathub
+else
+    flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+fi
+
+for app in "${APPS[@]}"; do
+    flatpak info --system "${app}" &>/dev/null || flatpak install --system -y --noninteractive flathub "${app}"
+done
+
+mkdir -p "${STAMP%/*}"
+date > "${STAMP}"
+echo "Flathub + ${APPS[*]} ready"

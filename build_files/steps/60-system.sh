@@ -48,11 +48,18 @@ cat > /etc/sddm.conf.d/10-valhalla.conf <<'EOF'
 DefaultSession=valhalla-hyprland.desktop
 EOF
 test -f /usr/share/wayland-sessions/valhalla-hyprland.desktop
+# Only "Valhalla (Hyprland)" (and Sway as a fallback) on the login screen: the
+# plain Hyprland entries skip valhalla-session's setup. NoDisplay hides them
+# from SDDM; uwsm can still start hyprland.desktop (it only refuses Hidden).
+for session in /usr/share/wayland-sessions/hyprland*.desktop; do
+    [[ -f ${session} ]] || continue
+    grep -q '^NoDisplay=true' "${session}" || sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "${session}"
+done
 # uwsm starts the "hyprland.desktop" entry; the Hyprland package normally ships it
 if [[ ! -f /usr/share/wayland-sessions/hyprland.desktop ]]; then
     echo "::warning::hyprland.desktop missing from the Hyprland package – adding one"
     ls /usr/share/wayland-sessions/
-    printf '[Desktop Entry]\nName=Hyprland\nExec=Hyprland\nType=Application\nDesktopNames=Hyprland\n' \
+    printf '[Desktop Entry]\nName=Hyprland\nExec=Hyprland\nType=Application\nDesktopNames=Hyprland\nNoDisplay=true\n' \
         > /usr/share/wayland-sessions/hyprland.desktop
 fi
 
@@ -85,6 +92,8 @@ fi
 # --- Services ---------------------------------------------------------------
 systemctl enable tccd.service tccd-sleep.service
 systemctl enable bluetooth.service 2>/dev/null || true
+# Flathub + Bazaar (app store) on first boot with network
+systemctl enable valhalla-flatpak-setup.service
 # Automatic updates: download + stage in the background, applied on the next
 # reboot you choose (never reboots on its own)
 if [[ -f /etc/rpm-ostreed.conf ]] && grep -qE '^#?AutomaticUpdatePolicy=' /etc/rpm-ostreed.conf; then

@@ -114,6 +114,16 @@ FLATPAKS = {
 for item, app_id in FLATPAKS.items():
     flatpak(f"install.{item}", f"remove.{item}", app_id)
 
+# App store (Bazaar) – installed on first boot; this entry opens it, or
+# installs it now if that hasn't happened yet
+store = {
+    "icon": "󰏓", "label": "App Store (Flatpak)",
+    "description": "Bazaar – browse and install apps from Flathub",
+    "action": "valhalla-flatpak installed io.github.kolunmi.Bazaar && uwsm-app -- flatpak run io.github.kolunmi.Bazaar || omarchy-launch-floating-terminal-with-presentation 'valhalla-flatpak install io.github.kolunmi.Bazaar'",
+}
+# first row of the Install menu
+menu = {k2: v2 for k, v in menu.items() for k2, v2 in ([(k, v), ("install.store", store)] if k == "install" else [(k, v)])}
+
 # Chromium is part of the image: listed as installed, nothing to remove
 if "install.browser.chromium" in menu:
     menu["install.browser.chromium"]["disabled"] = "true"

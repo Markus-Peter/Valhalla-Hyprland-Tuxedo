@@ -1,0 +1,17 @@
+[Unit]
+Description=Valhalla: Flathub remote and the Bazaar app store
+Documentation=https://github.com/Markus-Peter/Valhalla-Hyprland-Tuxedo
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/valhalla/flatpak-setup.done
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/valhalla-flatpak-setup
+Restart=on-failure
+RestartSec=60
+TimeoutStartSec=30min
+
+[Install]
+WantedBy=multi-user.target

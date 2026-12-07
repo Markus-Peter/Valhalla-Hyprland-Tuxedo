@@ -49,6 +49,26 @@ mkdir -p "${STATE}" "${CONF}"
         printf 'o.workspace_mode({ default = "floating" })\n' > "${STATE}/workspace-layouts/default.lua"
         echo "default workspace layout: floating"
     fi
+
+    # 4. Omarchy's preinstalled apps aren't part of Valhalla → their
+    #    keybindings off (once; delete the file to bring them back)
+    if [[ ! -f ${STATE}/valhalla-preinstalls-set ]]; then
+        touch "${STATE}/preinstalls-removed" "${STATE}/valhalla-preinstalls-set"
+        echo "preinstalled-app keybindings off"
+    fi
+
+    # 5. Dock pins: if they are still Omarchy's untouched defaults (Arch-only
+    #    apps), switch to Valhalla's. Pins you changed yourself are left alone.
+    shell_json="${CONF}/omarchy/shell.json"
+    omarchy_pins='["folio","omarchy-browser","omarchy-terminal","omarchy-agent","omacalc","omawrite","cliamp","Game Vibes"]'
+    if [[ -f ${shell_json} ]] && command -v jq >/dev/null &&
+        [[ $(jq -c '.dock.pinned' "${shell_json}" 2>/dev/null) == "${omarchy_pins}" ]]; then
+        valhalla_pins=$(jq -c '.dock.pinned' "${OMA}/config/omarchy/shell.json")
+        if jq --argjson pins "${valhalla_pins}" '.dock.pinned = $pins' "${shell_json}" > "${shell_json}.tmp"; then
+            mv -f "${shell_json}.tmp" "${shell_json}"
+            echo "dock pins set to Valhalla's defaults"
+        fi
+    fi
 } >> "${LOG}" 2>&1
 
 exec uwsm start -g -1 -e -D Hyprland hyprland.desktop

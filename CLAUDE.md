@@ -1,0 +1,71 @@
+# Valhalla Hyprland (TUXEDO) – notes for Claude
+
+You are probably running **inside a Valhalla system** (a VM or the TUXEDO laptop) to check it, find what's broken and fix it in this repo. Read this first.
+
+## What this is
+
+An image-based (bootc) Fedora 45 system: Hyprland 0.57 + **Omarchy's desktop** (Quickshell shell, Lua Hyprland config, themes, ~690 `omarchy-*` scripts) ported from Arch. Goal: Omarchy's look and workflow on an immutable base, tuned for agentic work. Sibling repo: Valhalla-COSMIC (same pipeline, COSMIC desktop).
+
+Owner: Markus (Austria, German keyboard). Talks English. Wants to be asked before bigger changes; small, clearly-scoped fixes are fine.
+
+## The four layers – decide where a fix belongs
+
+| Layer | What | Where it's defined |
+|---|---|---|
+| 1. System (image) | drivers, Hyprland, Quickshell, Omarchy code, terminal (foot), browser (Chromium), every command Omarchy's scripts/menus/bindings call | `Containerfile`, `build_files/` |
+| 2. Desktop (Omarchy) | bar, dock, applets, menu, keybindings | Omarchy upstream in `/usr/share/omarchy`; Valhalla changes via `build_files/menu-patch.py`, `build_files/overrides/`, `build_files/steps/40-omarchy.sh` |
+| 3. User apps | GUI apps → Flatpak (Bazaar store, `valhalla-flatpak`); CLIs → official user installers (`valhalla-install-ai-cli`), Distrobox | at runtime, per user |
+| 4. Settings | `~/.config`, `~/.local/state/omarchy` | seeded by `/usr/libexec/valhalla-session` at login, never overwritten |
+
+**Never** use or suggest `pacman`/AUR. `/usr` is read-only. A missing command is fixed in layer 1 (add the Fedora package in `build_files/steps/20-hyprland.sh`) or by hiding/re-pointing the thing that needs it (layer 2).
+
+## The typical bug: Arch names vs Fedora names
+
+Omarchy expects Arch's names for packages, commands and `.desktop` files. Examples already fixed:
+- terminal lookup wants `foot.desktop` (Fedora ships `org.codeberg.dnkl.foot.desktop`) → Omarchy's own entry installed
+- browser: Omarchy wants `chromium.desktop` / `chromium`, Fedora has `chromium-browser` → alias + default
+- `omarchy-pkg-present/missing` map Arch package names to commands (`build_files/overrides/`)
+
+## First thing to run
+
+```bash
+valhalla-doctor            # what's broken right now (exit code = failures)
+valhalla-doctor --logs     # + recent session errors
+valhalla-debug             # writes a full log bundle to ~/valhalla-debug-*.txt
+```
+
+Useful places: `journalctl --user -b -t omarchy-shell` (bar/dock/menu), `hyprctl configerrors`, `~/.local/state/omarchy/valhalla-session.log`, `bootc status`.
+
+## Try a fix on the running system before committing
+
+- Layer 2/4 files: copy into `~/.config/...` or edit there – Omarchy reads user files first.
+- System files: `sudo bootc usr-overlay` makes `/usr` writable **until the next reboot** – edit, test, then put the real change in the repo.
+- Menu changes: edit `build_files/menu-patch.py`, run `python3 build_files/menu-patch.py /tmp/menu.jsonc` on a copy of `/usr/share/omarchy/default/omarchy/omarchy-menu.jsonc`, then `omarchy-menu refresh`.
+
+## Repo map
+
+| Path | What |
+|---|---|
+| `Containerfile` | 3 stages: titlebar plugin build, Quickshell build, OS image |
+| `build_files/versions.env` | pinned versions (Hyprland series, Omarchy commit, Quickshell commit, titlebars) |
+| `build_files/build-titlebars.sh`, `build-quickshell.sh` | build stages (plugin/Quickshell must match the image's Hyprland/Qt exactly) |
+| `build_files/steps/*.sh` | run in order: repos, codecs, Hyprland stack, TUXEDO, Omarchy, fonts, system, audit |
+| `build_files/menu-patch.py` | Omarchy menu → Valhalla (Flatpaks, removed Arch-only entries, guards) |
+| `build_files/overrides/` | Valhalla versions of Omarchy commands (update via bootc, package checks via rpm) |
+| `system_files/` | copied into the image as-is (`valhalla-*` commands, session, services) |
+| `.github/workflows/build.yml` | CI: builds + pushes `ghcr.io/markus-peter/valhalla-hyprland-tuxedo:latest` on every push to `main` and daily |
+
+## Ship a change
+
+1. Edit, commit to `main` with a clear message, push (needs `gh auth login` once).
+2. CI builds (~16 min): `gh run watch` / `gh run list -R Markus-Peter/Valhalla-Hyprland-Tuxedo`. The build log ends with the `valhalla-doctor --static` audit.
+3. On the system: `sudo bootc upgrade && systemctl reboot`, log in with **Valhalla (Hyprland)**, run `valhalla-doctor`.
+
+A push cancels a build that is still running – batch related fixes into one push.
+
+## Shell-script gotchas seen in this repo
+
+- `set -o pipefail` + `cmd | grep -q` → SIGPIPE, exit 141. Write to a file, then grep.
+- `test a && test b` doesn't stop `set -e` when `a` fails. One test per line.
+- `find dir -name 'x-*'` also matches `dir` itself – use exact paths.
+- `cp -n` fails on newer coreutils – use `cp --update=none`.

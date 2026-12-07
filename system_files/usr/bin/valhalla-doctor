@@ -1,0 +1,197 @@
+#!/usr/bin/bash
+# valhalla-doctor – checks the Valhalla desktop and lists what's broken.
+#
+#   valhalla-doctor            all checks (run inside the Hyprland session, or
+#                              from a text console / Sway for the parts that
+#                              don't need a running session)
+#   valhalla-doctor --static   only checks that need no session and no user
+#                              (used by the image build as an audit)
+#   valhalla-doctor --logs     all checks + recent errors from the session logs
+#
+# Exit code: number of failed checks (0 = all good). Warnings don't count.
+set -uo pipefail
+
+MODE=full
+case "${1:-}" in
+    --static) MODE=static ;;
+    --logs) MODE=logs ;;
+    -h | --help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+esac
+
+OMA=/usr/share/omarchy
+fails=0
+warns=0
+if [[ -t 1 ]]; then G=$'\e[32m' R=$'\e[31m' Y=$'\e[33m' B=$'\e[1m' N=$'\e[0m'; else G='' R='' Y='' B='' N=''; fi
+ok()      { printf '  %s✓%s %s\n' "$G" "$N" "$*"; }
+fail()    { printf '  %s✗ %s%s\n' "$R" "$*" "$N"; ((fails++)); }
+warn()    { printf '  %s! %s%s\n' "$Y" "$*" "$N"; ((warns++)); }
+section() { printf '\n%s%s%s\n' "$B" "$*" "$N"; }
+have()    { command -v "$1" &>/dev/null; }
+
+# Desktop entry lookup the way Omarchy does it (XDG data dirs)
+desktop_file() {
+    local id=$1 dir
+    IFS=: read -ra dirs <<<"${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}:/var/lib/flatpak/exports/share:${HOME}/.local/share/flatpak/exports/share"
+    for dir in "${dirs[@]}"; do
+        [[ -n ${dir} && -f ${dir}/applications/${id} ]] && { echo "${dir}/applications/${id}"; return 0; }
+    done
+    return 1
+}
+
+# First word of a shell command, without env assignments / wrappers
+first_cmd() {
+    local w
+    for w in $1; do
+        case "$w" in
+            *=*|uwsm-app|--|setsid|exec|env|-*) continue ;;
+            *) echo "${w//[\'\"]/}"; return ;;
+        esac
+    done
+}
+
+# ---------------------------------------------------------------------------
+section "Image"
+if [[ ${MODE} != static ]]; then
+    if have bootc; then
+        booted=$(bootc status --format=json 2>/dev/null | jq -r '.status.booted.image.image.image + "  (" + (.status.booted.image.version // "?") + ")"' 2>/dev/null)
+        [[ -n ${booted} && ${booted} != "  (?)" ]] && ok "booted: ${booted}" || warn "bootc status unavailable"
+        staged=$(bootc status --format=json 2>/dev/null | jq -r '.status.staged.image.version // empty' 2>/dev/null)
+        [[ -n ${staged} ]] && warn "an update is staged (${staged}) – reboot to use it"
+    fi
+fi
+for p in hyprland uwsm xdg-desktop-portal-hyprland foot sddm; do
+    rpm -q "$p" &>/dev/null && ok "$(rpm -q "$p")" || fail "package missing: $p"
+done
+[[ -x /usr/bin/quickshell ]] && ok "quickshell $(/usr/bin/quickshell --version 2>/dev/null | head -1)" || fail "quickshell missing"
+[[ -f /usr/lib/omarchy-hyprland-titlebars/titlebars.so ]] && ok "titlebar plugin present" || fail "titlebar plugin missing"
+[[ -f ${OMA}/version ]] && ok "Omarchy $(cat "${OMA}/upstream-version" 2>/dev/null || cat "${OMA}/version")" || fail "Omarchy not installed in ${OMA}"
+
+# ---------------------------------------------------------------------------
+section "Core apps"
+for id in foot.desktop chromium.desktop omarchy-terminal.desktop omarchy-browser.desktop valhalla-claude.desktop; do
+    desktop_file "$id" >/dev/null && ok "app entry ${id}" || fail "app entry missing: ${id}"
+done
+have foot && { foot --check-config &>/dev/null && ok "foot config OK" || fail "foot config has errors (foot --check-config)"; }
+have chromium || fail "chromium command missing"
+browser=$(omarchy-cmd-default-browser 2>/dev/null)
+case "${browser}" in
+    "") fail "no default browser (omarchy-cmd-default-browser)" ;;
+    *) desktop_file "${browser}" >/dev/null && ok "default browser: ${browser}" || fail "default browser ${browser} isn't installed" ;;
+esac
+terminals="${OMA}/default/xdg-terminal-exec/hyprland-xdg-terminals.list"
+[[ -f /usr/share/xdg-terminal-exec/hyprland-xdg-terminals.list ]] && terminals=/usr/share/xdg-terminal-exec/hyprland-xdg-terminals.list
+first_term=$(grep -v '^\s*#' "${terminals}" 2>/dev/null | grep -m1 .)
+desktop_file "${first_term}" >/dev/null && ok "terminal for Super+Enter: ${first_term}" || fail "terminal ${first_term:-?} from ${terminals} not found"
+
+# ---------------------------------------------------------------------------
+section "Keybindings: commands they run"
+# Omarchy's "preinstalled apps" bindings (omacalc, Obsidian, …) are off when
+# ~/.local/state/omarchy/preinstalls-removed exists – Valhalla sets it.
+missing=()
+while IFS= read -r cmd; do
+    [[ -z ${cmd} ]] && continue
+    have "${cmd}" || missing+=("${cmd}")
+done < <(
+    bind_src() {
+        local f
+        for f in "${OMA}"/default/hypr/bindings/*.lua; do
+            if [[ -f ${HOME}/.local/state/omarchy/preinstalls-removed || ${MODE} == static ]]; then
+                awk '/if o.preinstalled_bindings_enabled\(\) then/{skip=1} skip&&/^end/{skip=0;next} !skip' "$f"
+            else
+                cat "$f"
+            fi
+        done
+    }
+    bind_src | grep -hoE 'o\.bind\([^,]+,[^,]+, *"[^"]+"'  | sed -E 's/.*, *"([^"]+)"$/\1/' | while read -r c; do first_cmd "$c"; done
+    bind_src | grep -hoE '\{ *omarchy *= *"[a-z0-9-]+'  | sed -E 's/.*"/omarchy-launch-/'
+    bind_src | grep -hoE '\{ *(launch|tui) *= *"[^" ]+'  | sed -E 's/.*"//'
+)
+mapfile -t missing < <(printf '%s\n' "${missing[@]}" | sort -u | grep .)
+if ((${#missing[@]})); then
+    warn "bound to keys but not installed (${#missing[@]}): ${missing[*]}"
+else
+    ok "every command bound to a key is installed"
+fi
+
+# ---------------------------------------------------------------------------
+section "Menu: commands its entries run"
+menu="${OMA}/default/omarchy/omarchy-menu.jsonc"
+if [[ -f ${menu} ]] && head -1 "${menu}" | grep -q Valhalla; then
+    ok "menu adapted for Valhalla ($(tail -n +2 "${menu}" | jq 'length') entries)"
+    missing=()
+    while IFS= read -r action; do
+        cmd=$(first_cmd "${action}")
+        [[ ${cmd} == omarchy-launch-floating-terminal-with-presentation ]] && cmd=$(first_cmd "$(sed -E "s/^[^']*'([^']*)'.*/\1/" <<<"${action}")")
+        [[ -n ${cmd} && ${cmd} != *'$'* && ${cmd} != '['* ]] || continue
+        have "${cmd}" || missing+=("${cmd}")
+    done < <(tail -n +2 "${menu}" | jq -r '.[] | select(.when == null) | .action // empty')   # guarded entries hide themselves
+    mapfile -t missing < <(printf '%s\n' "${missing[@]}" | sort -u | grep .)
+    ((${#missing[@]})) && fail "menu entries run missing commands: ${missing[*]}" || ok "every menu action's command is installed"
+else
+    fail "menu not adapted (menu-patch.py didn't run)"
+fi
+
+# ---------------------------------------------------------------------------
+section "Dock pins"
+pins_file="${HOME}/.config/omarchy/shell.json"
+[[ ${MODE} == static || ! -f ${pins_file} ]] && pins_file="${OMA}/config/omarchy/shell.json"
+while IFS= read -r pin; do
+    if desktop_file "${pin}.desktop" >/dev/null; then ok "${pin}"
+    elif [[ ${pin} == io.github.kolunmi.Bazaar ]]; then warn "${pin} not installed yet (valhalla-flatpak-setup installs it on first boot with network)"
+    else warn "pinned but not installed: ${pin}"; fi
+done < <(jq -r '.dock.pinned[]?' "${pins_file}" 2>/dev/null)
+
+[[ ${MODE} == static ]] && {
+    section "Hyprland config check (Hyprland --verify-config)"
+    tmp=$(mktemp -d)
+    mkdir -p "${tmp}/.config" "${tmp}/.local/state/omarchy"
+    cp -r "${OMA}/config/." "${tmp}/.config/"
+    out=$(HOME="${tmp}" XDG_CONFIG_HOME="${tmp}/.config" timeout 60 Hyprland --verify-config -c "${tmp}/.config/hypr/hyprland.lua" 2>&1)
+    rc=$?
+    echo "${out}" | tail -15 | sed 's/^/    /'
+    if ((rc == 0)); then ok "Hyprland accepts Omarchy's config"; else warn "Hyprland --verify-config exited ${rc} (see above)"; fi
+    rm -rf "${tmp}"
+    printf '\n%s failed, %s warnings\n' "${fails}" "${warns}"
+    exit "${fails}"
+}
+
+# ---------------------------------------------------------------------------
+section "Your settings"
+lua="${HOME}/.config/hypr/hyprland.lua"
+grep -q 'default/hypr/bootstrap.lua' "${lua}" 2>/dev/null && ok "Hyprland config is Omarchy's" || fail "${lua} isn't Omarchy's (log in with 'Valhalla (Hyprland)' once)"
+[[ -e ${HOME}/.config/omarchy/current/theme ]] && ok "theme: $(readlink -f "${HOME}/.config/omarchy/current/theme" | xargs basename)" || warn "no theme set yet (Omarchy's first run sets one)"
+[[ -f ${HOME}/.local/state/omarchy/workspace-layouts/default.lua ]] && ok "default layout: $(grep -oE '"[a-z]+"' "${HOME}/.local/state/omarchy/workspace-layouts/default.lua" | tr -d '"')" || warn "no default workspace layout"
+[[ -f ${HOME}/.local/state/omarchy/valhalla-session.log ]] && ok "valhalla-session ran ($(tail -1 "${HOME}/.local/state/omarchy/valhalla-session.log" | cut -c1-60))" || warn "valhalla-session never ran (log in with 'Valhalla (Hyprland)')"
+
+# ---------------------------------------------------------------------------
+section "Running session"
+if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] && have hyprctl; then
+    ok "inside Hyprland (${XDG_CURRENT_DESKTOP:-?})"
+    errs=$(hyprctl configerrors 2>/dev/null | grep -v '^\s*$')
+    [[ -z ${errs} || ${errs} == "no errors" ]] && ok "no Hyprland config errors" || { fail "Hyprland config errors:"; echo "${errs}" | head -20 | sed 's/^/      /'; }
+    hyprctl plugin list 2>/dev/null | grep -qi titlebar && ok "titlebar plugin loaded" || warn "titlebar plugin not loaded (only needed on floating workspaces)"
+    pgrep -u "$(id -u)" -f 'quickshell.*omarchy' >/dev/null && ok "Omarchy shell (bar, dock) running" || fail "Omarchy shell not running – journalctl --user -t omarchy-shell"
+    [[ ${UWSM_FINALIZE_VARNAMES+x} || $(systemctl --user is-active graphical-session.target 2>/dev/null) == active ]] && ok "started via uwsm" || warn "not started via uwsm (use 'Valhalla (Hyprland)' at login)"
+else
+    warn "not inside Hyprland – session checks skipped (run me from a terminal in the desktop)"
+fi
+
+# ---------------------------------------------------------------------------
+section "Apps & store"
+flatpak remotes --columns=name 2>/dev/null | grep -qx flathub && ok "Flathub remote" || warn "no Flathub remote yet"
+if systemctl is-enabled valhalla-flatpak-setup.service &>/dev/null; then
+    [[ -f /var/lib/valhalla/flatpak-setup.done ]] && ok "first-boot Flatpak setup done" || warn "first-boot Flatpak setup pending: $(systemctl show -p ActiveState --value valhalla-flatpak-setup.service)"
+fi
+valhalla-flatpak installed io.github.kolunmi.Bazaar && ok "Bazaar (app store) installed" || warn "Bazaar not installed yet"
+have claude && ok "Claude Code: $(claude --version 2>/dev/null | head -1)" || warn "Claude Code not installed – valhalla-install-ai-cli claude"
+
+# ---------------------------------------------------------------------------
+if [[ ${MODE} == logs ]]; then
+    section "Errors in this session (journal, last 40)"
+    journalctl --user -b -p err --no-pager -n 40 2>&1 | sed 's/^/    /'
+    section "Omarchy shell warnings (last 30)"
+    journalctl --user -b -t omarchy-shell --no-pager 2>&1 | grep -iE 'warn|error|fail' | tail -30 | sed 's/^/    /'
+fi
+
+printf '\n%s%s failed, %s warnings%s\n' "$B" "${fails}" "${warns}" "$N"
+exit "${fails}"

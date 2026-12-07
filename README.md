@@ -56,7 +56,15 @@ Secure Boot must be off (the TUXEDO modules aren't signed with a trusted key).
 
 ## Something broken?
 
-Run `valhalla-debug` (from a text console with Ctrl+Alt+F3, or the Sway session) – it writes one text file with the logs needed.
+- `valhalla-doctor` – checks terminal, browser, keybindings, menu, dock, the running session and lists what's broken
+- `valhalla-debug` – writes one text file with all relevant logs (works from a text console, Ctrl+Alt+F3)
+- **Claude Code in the system**: Menu → Install → AI → CLI → Claude Code (or `valhalla-install-ai-cli claude`, also from a text console). Clone this repo and start `claude` in it – `CLAUDE.md` gives it the full context.
+
+## Apps
+
+- **App Store**: Bazaar (Flathub) is installed on the first boot with network; also Menu → Install → App Store, and in the dock.
+- Menu → Install has Flatpak entries for common apps (browsers, VS Code, Zed, Signal, Slack, Steam …).
+- Chromium is built in (Omarchy's web apps need it); Claude is available as a web app.
 
 ## Known gaps (stage 1)
 

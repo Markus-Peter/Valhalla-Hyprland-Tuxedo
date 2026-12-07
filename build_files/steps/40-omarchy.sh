@@ -84,13 +84,47 @@ if compgen -G 'migrations/*.sh' >/dev/null; then
     for m in migrations/*.sh; do touch "/etc/skel/.local/state/omarchy/migrations/${m##*/}"; done
 fi
 
-# Omarchy's own launchers (Terminal, Browser, Agent, Activity Monitor) are what
-# the dock pins by default. System-wide, so users that predate the image get
-# them too – without them the dock only shows the app grid button.
-for launcher in applications/omarchy-*.desktop "applications/Activity Monitor.desktop"; do
+# Omarchy's own app entries – everything except the web-app shortcuts and
+# apps that aren't installed (Herdr, Game Vibes, HEY/Zoom link handlers).
+# System-wide, so users that predate the image get them too.
+#  - foot.desktop: Omarchy's terminal lookup (Super + Enter) asks for exactly
+#    this name; Fedora's foot only ships org.codeberg.dnkl.foot.desktop
+#  - omarchy-terminal / -browser / -agent: what the dock pins
+for launcher in applications/foot.desktop applications/omarchy-*.desktop "applications/Activity Monitor.desktop"; do
     [[ -f ${launcher} ]] && install -Dm644 "${launcher}" "/usr/share/applications/${launcher##*/}"
 done
+test -f /usr/share/applications/foot.desktop
 test -f /usr/share/applications/omarchy-terminal.desktop
+# One "Foot" in the app list, not three
+for entry in /usr/share/applications/org.codeberg.dnkl.foot*.desktop; do
+    [[ -f ${entry} ]] && ! grep -q '^NoDisplay=true' "${entry}" && sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "${entry}"
+done
+
+# Chromium under the names Omarchy expects (chromium.desktop / `chromium`);
+# Fedora calls it chromium-browser. Default browser: Chromium instead of
+# Google Chrome (not installed). Web apps need a Chromium-based browser.
+if [[ -f /usr/share/applications/chromium-browser.desktop ]]; then
+    cp /usr/share/applications/chromium-browser.desktop /usr/share/applications/chromium.desktop
+    sed -i '/^\[Desktop Entry\]/a NoDisplay=true' /usr/share/applications/chromium-browser.desktop
+    [[ -e /usr/bin/chromium ]] || ln -s chromium-browser /usr/bin/chromium
+else
+    echo "::warning::chromium-browser.desktop not found – no default browser"
+fi
+
+# Claude as a web app (own window, own dock icon)
+install -Dm644 applications/icons/omarchy-agent-claude.png /usr/share/pixmaps/valhalla-claude.png
+cat > /usr/share/applications/valhalla-claude.desktop <<'EOF'
+[Desktop Entry]
+Version=1.0
+Name=Claude
+Comment=Claude (claude.ai) as a web app
+Exec=omarchy-launch-webapp https://claude.ai/
+Terminal=false
+Type=Application
+Icon=valhalla-claude
+StartupNotify=true
+Categories=Network;Office;
+EOF
 
 # --- Session / XDG defaults --------------------------------------------------
 install -Dm644 default/uwsm/env.d/10-omarchy /usr/share/uwsm/env.d/10-omarchy
@@ -99,6 +133,8 @@ install -Dm644 default/fontconfig/conf.avail/50-omarchy.conf /usr/share/fontconf
 ln -sfn /usr/share/fontconfig/conf.avail/50-omarchy.conf /etc/fonts/conf.d/50-omarchy.conf
 install -Dm644 default/xdg-terminal-exec/hyprland-xdg-terminals.list /usr/share/xdg-terminal-exec/hyprland-xdg-terminals.list
 install -Dm644 default/applications/mimeapps.list /usr/share/applications/mimeapps.list
+sed -i 's/google-chrome\.desktop/chromium.desktop/g' /usr/share/applications/mimeapps.list
+grep -q 'x-scheme-handler/https=chromium.desktop' /usr/share/applications/mimeapps.list
 install -Dm644 default/fonts/omarchy/omarchy.ttf /usr/share/fonts/omarchy/omarchy.ttf
 for policy in default/polkit/*.policy; do
     [[ -f ${policy} ]] && install -Dm644 "${policy}" "/usr/share/polkit-1/actions/${policy##*/}"
@@ -147,6 +183,22 @@ python3 "${CTX}/build_files/menu-patch.py" "${OMA}/default/omarchy/omarchy-menu.
 for override in "${CTX}"/build_files/overrides/*; do
     install -Dm755 "${override}" "/usr/bin/${override##*/}"
 done
+
+# Dock pins: only apps Valhalla has (Omarchy pins its own Arch-only apps)
+DOCK_PINS='["omarchy-browser","omarchy-terminal","valhalla-claude","org.gnome.Nautilus","io.github.kolunmi.Bazaar"]'
+for shell_json in "${OMA}/config/omarchy/shell.json" /etc/skel/.config/omarchy/shell.json; do
+    jq --argjson pins "${DOCK_PINS}" '.dock.pinned = $pins' "${shell_json}" > /tmp/shell.json
+    mv /tmp/shell.json "${shell_json}"
+    chmod 644 "${shell_json}"
+done
+jq -c .dock.pinned "${OMA}/config/omarchy/shell.json"
+
+# Valhalla doesn't preinstall Omarchy's own apps (omacalc, Omawrite, Obsidian,
+# web apps …): this switches off the keybindings that would launch them
+touch /etc/skel/.local/state/omarchy/preinstalls-removed 2>/dev/null || {
+    install -d /etc/skel/.local/state/omarchy
+    touch /etc/skel/.local/state/omarchy/preinstalls-removed
+}
 
 # Start every workspace in FLOATING mode: titlebars with minimize / maximize /
 # close and the dock. Super + L still switches a workspace to tiling/scrolling.
