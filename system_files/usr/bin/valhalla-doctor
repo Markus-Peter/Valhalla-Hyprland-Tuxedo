@@ -103,10 +103,13 @@ done
 missing=()
 for cmd in playerctl bluetoothctl rfkill udisksctl gsettings grim slurp \
            hyprpicker hyprsunset wtype ffmpeg wf-recorder fastfetch btop tmux ddcutil \
-           tesseract zbarimg lspci bc perl socat inotifywait nautilus; do
+           tesseract zbarimg lspci bc perl socat inotifywait nautilus \
+           openssl zenity cava xkbcli rsvg-convert node npm uv rclone restic; do
     have "${cmd}" || missing+=("${cmd}")
 done
 ((${#missing[@]})) && warn "optional, not installed: ${missing[*]}" || ok "all optional commands present"
+fc-list : family > /tmp/valhalla-doctor-fonts.txt 2>/dev/null
+grep -q 'Material Symbols' /tmp/valhalla-doctor-fonts.txt && ok "Material Symbols font (addons)" || warn "Material Symbols font missing (some addons show empty icons)"
 
 # ---------------------------------------------------------------------------
 section "Core apps"

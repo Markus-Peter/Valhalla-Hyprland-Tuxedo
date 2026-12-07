@@ -192,4 +192,28 @@ for mime in image/png application/pdf video/mp4; do
     test -s /tmp/thumb-hit.txt
 done
 
+# --- Omarchy addons: what community plugins and themes need ----------------
+# From the addon research (80 marketplace plugins, 45 themes): the tools they
+# call that the image didn't have yet. Installed strictly – each was checked
+# against Fedora 45 by name.
+ADDON_DEPS=(
+    # Tier 1: mail/Spotify/Tesla widgets (openssl), dialogs (zenity), music
+    # widgets + theme colours (cava), keyboard-layout readers (xkbcli)
+    openssl zenity cava libxkbcommon-utils
+    # Tier 2: SVG icons to PNG, Nautilus extensions (Google Drive folder),
+    # dictation and mail plugins
+    librsvg2-tools nautilus-python python3-evdev python3-cryptography
+    # AI block: Node.js/npm (AI usage bars, npm-based agent CLIs), uv (Python
+    # helper apps), numpy (audio and stats widgets)
+    nodejs npm uv python3-numpy
+    # Backup block: cloud drives (rclone), snapshot backups (restic)
+    rclone restic
+)
+dnf5 -y install "${NOKERNEL[@]}" --setopt=install_weak_deps=False "${ADDON_DEPS[@]}"
+for cmd in openssl zenity cava xkbcli rsvg-convert node npm uv rclone restic; do
+    command -v "${cmd}" >/dev/null || { echo "::error::addon dependency missing after install: ${cmd}"; exit 1; }
+done
+python3 -c 'import evdev, cryptography, numpy'
+test -d /usr/share/nautilus-python/extensions || install -d /usr/share/nautilus-python/extensions
+
 rpm -q hyprland uwsm xdg-desktop-portal-hyprland sddm code neovim

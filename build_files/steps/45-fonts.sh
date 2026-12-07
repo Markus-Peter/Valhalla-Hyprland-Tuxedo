@@ -28,3 +28,32 @@ fc-cache -f /usr/share/fonts
 fc-list : family > /tmp/font-families.txt
 grep -q 'JetBrainsMono Nerd Font' /tmp/font-families.txt
 bash "${CTX}/build_files/component.sh" nerd-fonts /usr/share/fonts/nerd-fonts
+
+# Material Symbols – Google's icon font (Apache-2.0), used by Omarchy addons
+# (calendar, Shibumi, OmaQ). Not packaged in Fedora; taken from Google's repo.
+# Best effort: a failed download only warns.
+MS_BASE=https://raw.githubusercontent.com/google/material-design-icons/master/variablefont
+install -d /usr/share/fonts/material-symbols
+ms_ok=0
+for style in Outlined Rounded Sharp; do
+    file="MaterialSymbols${style}[FILL,GRAD,opsz,wght].ttf"
+    url="${MS_BASE}/MaterialSymbols${style}%5BFILL,GRAD,opsz,wght%5D.ttf"
+    if curl -fsSL "${AUTH[@]}" -o "/usr/share/fonts/material-symbols/${file}" "${url}"; then
+        ms_ok=$((ms_ok + 1))
+    else
+        rm -f "/usr/share/fonts/material-symbols/${file}"
+        echo "::warning::Material Symbols ${style} not downloaded"
+    fi
+done
+if ((ms_ok > 0)); then
+    fc-cache -f /usr/share/fonts/material-symbols
+    fc-list : family > /tmp/font-families.txt
+    if grep -q 'Material Symbols' /tmp/font-families.txt; then
+        echo "Material Symbols installed (${ms_ok} styles)"
+    else
+        echo "::warning::Material Symbols files downloaded but fontconfig doesn't list them"
+    fi
+    bash "${CTX}/build_files/component.sh" material-symbols /usr/share/fonts/material-symbols
+else
+    rmdir /usr/share/fonts/material-symbols
+fi
