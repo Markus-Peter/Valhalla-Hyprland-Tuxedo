@@ -142,6 +142,18 @@ else
     echo "::warning::cosign.pub not in repo – image signature policy not installed"
 fi
 
+# --- No Fedora logos ---------------------------------------------------------
+# Fedora's trademark guidelines: a system derived from Fedora uses
+# generic-logos (neutral artwork under the same file names) instead of
+# fedora-logos. Plymouth and SDDM only need "system-logos", which both provide.
+if rpm -q fedora-logos >/dev/null 2>&1; then
+    dnf5 -y swap fedora-logos generic-logos
+fi
+rpm -q generic-logos
+if rpm -q fedora-logos >/dev/null 2>&1; then
+    echo "::error::fedora-logos is still installed"; exit 1
+fi
+
 # --- os-release branding ----------------------------------------------------
 sed -i \
     -e 's/^VARIANT=.*/VARIANT="Valhalla Hyprland"/' \
@@ -149,14 +161,24 @@ sed -i \
     /usr/lib/os-release
 # The base image calls itself "Sway Atomic" in VERSION and PRETTY_NAME (shown
 # by fastfetch, the boot menu, hostnamectl): say Valhalla there. NAME and ID
-# stay Fedora, dnf and bootc rely on them.
+# stay Fedora, dnf and bootc rely on them. PRETTY_NAME (the boot menu entries)
+# leads with Valhalla and says what it is based on – Fedora's trademark
+# guidelines allow "based on Fedora", not presenting a remix as Fedora.
 sed -i -E \
+    -e 's/^PRETTY_NAME="Fedora Linux ([^ ]+) \((Sway Atomic|Sericea)\)"/PRETTY_NAME="Valhalla Hyprland \1 (based on Fedora)"/' \
     -e 's/\((Sway Atomic|Sericea)\)/(Valhalla Hyprland)/g' \
+    -e 's/^LOGO=.*/LOGO=valhalla-logo/' \
+    -e 's/^DEFAULT_HOSTNAME=.*/DEFAULT_HOSTNAME="valhalla"/' \
     -e 's#^HOME_URL=.*#HOME_URL="https://github.com/Markus-Peter/Valhalla-Hyprland-Tuxedo"#' \
     -e 's#^DOCUMENTATION_URL=.*#DOCUMENTATION_URL="https://github.com/Markus-Peter/Valhalla-Hyprland-Tuxedo"#' \
     -e 's#^BUG_REPORT_URL=.*#BUG_REPORT_URL="https://github.com/Markus-Peter/Valhalla-Hyprland-Tuxedo/issues"#' \
     /usr/lib/os-release
-grep -q '^PRETTY_NAME=.*(Valhalla Hyprland)' /usr/lib/os-release
+grep -q '^PRETTY_NAME="Valhalla Hyprland .* (based on Fedora)"$' /usr/lib/os-release
+grep -q '^LOGO=valhalla-logo$' /usr/lib/os-release
+grep -q '^DEFAULT_HOSTNAME="valhalla"$' /usr/lib/os-release
+# The icon LOGO names (the Yggdrasil logo, for tools that show the OS logo)
+install -Dm644 /usr/share/valhalla/branding/valhalla-logo.svg \
+    /usr/share/icons/hicolor/scalable/apps/valhalla-logo.svg
 grep -q '^ID=fedora$' /usr/lib/os-release
 if grep -qiE 'sway|sericea' /usr/lib/os-release; then
     echo "::error::os-release still names Sway (above)"; grep -iE 'sway|sericea' /usr/lib/os-release; exit 1

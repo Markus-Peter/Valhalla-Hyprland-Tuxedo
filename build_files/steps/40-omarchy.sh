@@ -56,7 +56,30 @@ for dir in default shell themes icons install migrations config applications; do
 done
 rm -rf "${OMA}"/applications/icons
 install -Dm644 version "${OMA}/version"
+# Omarchy is MIT: its copyright notice ships with every copy
+install -Dm644 LICENSE /usr/share/licenses/omarchy/LICENSE
+for lic in "${BG}"/LICENSE*; do
+    [[ -f ${lic} ]] && install -Dm644 "${lic}" "/usr/share/licenses/omarchy-themes-backgrounds/${lic##*/}"
+done
 echo "${OMARCHY_VERSION}" > "${OMA}/upstream-version"
+
+# --- Branding: Valhalla's own art where Omarchy shows its logo --------------
+# icon.txt / logo.txt are what `omarchy branding … reset` and
+# omarchy-show-logo use; branding/*.txt is what the About window (fastfetch,
+# /etc/fastfetch/config.jsonc from system_files) and the screensaver read,
+# seeded into every home by valhalla-session (existing files are kept).
+ART="${CTX}/build_files/branding/ascii"
+install -Dm644 "${ART}/about.txt" "${OMA}/icon.txt"
+install -Dm644 "${ART}/screensaver.txt" "${OMA}/logo.txt"
+for dest in "${OMA}/config/omarchy/branding" /etc/skel/.config/omarchy/branding; do
+    install -Dm644 "${ART}/about.txt" "${dest}/about.txt"
+    install -Dm644 "${ART}/screensaver.txt" "${dest}/screensaver.txt"
+done
+
+# --- Screensaver (built in its own stage, build-screensaver.sh) -------------
+cp -a /screensaver/root/. /
+test -x /usr/lib/omarchy-screensaver/omarchy-screensaver
+grep -q 'omarchy-screensaver/omarchy-screensaver' /usr/bin/omarchy-launch-screensaver
 
 # Theme background stills come from their own repo
 rm -rf "${OMA}"/themes/*/backgrounds
@@ -232,6 +255,11 @@ fi
 # Menu: Arch-only entries removed, GUI apps re-pointed at Flatpaks, entries
 # that need an optional command only shown when it's there (menu-patch.py)
 python3 "${CTX}/build_files/menu-patch.py" "${OMA}/default/omarchy/omarchy-menu.jsonc"
+# Visible texts that name Omarchy as the system say Valhalla (en, de)
+python3 "${CTX}/build_files/i18n-patch.py" "${OMA}/default/i18n"
+UTIL="${OMA}/default/hypr/bindings/utilities.lua"
+grep -q '"Omarchy menu"' "${UTIL}"
+sed -i 's/"Omarchy menu"/"Valhalla menu"/g' "${UTIL}"
 # Display panel (Super + Ctrl + D): every resolution, labelled
 # "1920x1080@60-16:9", not only the largest mode's proportions
 python3 "${CTX}/build_files/monitor-panel-patch.py" "${OMA}/shell/plugins/panels/monitor"
