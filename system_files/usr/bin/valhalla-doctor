@@ -202,6 +202,8 @@ fi
 # ---------------------------------------------------------------------------
 section "Branding (Valhalla, not Omarchy/Fedora marks)"
 [[ -x /usr/lib/omarchy-screensaver/omarchy-screensaver ]] && ok "screensaver installed" || fail "screensaver missing (/usr/lib/omarchy-screensaver/omarchy-screensaver) – Omarchy starts it when idle"
+[[ -s /usr/share/valhalla/branding/screensaver.txt ]] && ok "screensaver art (logo in characters)" || fail "screensaver art missing (/usr/share/valhalla/branding/screensaver.txt)"
+grep -q 'VALHALLA_SCREENSAVER_EFFECT=matrix' /usr/bin/omarchy-launch-screensaver && ok "screensaver: matrix rain in theme colours" || fail "screensaver launcher is not Valhalla's (overrides/omarchy-launch-screensaver)"
 [[ -f /etc/fastfetch/config.jsonc ]] && ok "About window config (/etc/fastfetch)" || fail "About window config missing (/etc/fastfetch/config.jsonc)"
 grep -q 'Valhalla Hyprland' /etc/fastfetch/config.jsonc 2>/dev/null && ok "About window names Valhalla" || warn "About window doesn't name Valhalla"
 for f in /usr/share/omarchy/icon.txt /usr/share/omarchy/logo.txt; do

@@ -70,7 +70,13 @@ echo "${OMARCHY_VERSION}" > "${OMA}/upstream-version"
 # seeded into every home by valhalla-session (existing files are kept).
 ART="${CTX}/build_files/branding/ascii"
 install -Dm644 "${ART}/about.txt" "${OMA}/icon.txt"
-install -Dm644 "${ART}/screensaver.txt" "${OMA}/logo.txt"
+# logo.txt heads Omarchy's terminal screens (updates, owner setup): the compact
+# block logo. The screensaver gets its own art (the logo drawn in characters,
+# made by branding/screensaver-art.py), and "reset" restores that one.
+install -Dm644 "${ART}/logo.txt" "${OMA}/logo.txt"
+install -Dm644 "${ART}/screensaver.txt" /usr/share/valhalla/branding/screensaver.txt
+grep -q 'cp "$OMARCHY_PATH/logo.txt" ~/.config/omarchy/branding/screensaver.txt' /usr/bin/omarchy-branding-screensaver
+sed -i 's#cp "$OMARCHY_PATH/logo.txt" ~/.config/omarchy/branding/screensaver.txt#cp /usr/share/valhalla/branding/screensaver.txt ~/.config/omarchy/branding/screensaver.txt#' /usr/bin/omarchy-branding-screensaver
 for dest in "${OMA}/config/omarchy/branding" /etc/skel/.config/omarchy/branding; do
     install -Dm644 "${ART}/about.txt" "${dest}/about.txt"
     install -Dm644 "${ART}/screensaver.txt" "${dest}/screensaver.txt"

@@ -1,0 +1,41 @@
+#!/usr/bin/bash
+# omarchy:summary=Launch the screensaver (Valhalla: matrix rain in the theme's colours)
+#
+# Valhalla version of Omarchy's launcher. The screensaver (built with
+# build_files/screensaver-patch.py) runs the matrix effect: characters rain in
+# the theme's accent and resolve into the Yggdrasil and VALHALLA, drawn in
+# characters (~/.config/omarchy/branding/screensaver.txt). Now and then a ✓, ✗
+# or • lights up in the theme's bright green, red and blue, like passing,
+# failing and neutral checks; on a dark background in the theme's colour.
+# Pass --effect NAME to pick another effect instead.
+
+colors=${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current/theme/colors.toml
+get() { # <key> <fallback hex>
+    local v=""
+    [[ -r ${colors} ]] && v=$(sed -nE "s/^$1[[:space:]]*=[[:space:]]*\"#?([0-9A-Fa-f]{6})\".*/\1/p" "${colors}" | head -n 1)
+    echo "${v:-$2}" | tr 'A-F' 'a-f'
+}
+# Halfway from a colour to black
+darken() { printf '%02x%02x%02x' $((16#${1:0:2} / 2)) $((16#${1:2:2} / 2)) $((16#${1:4:2} / 2)); }
+
+accent=$(get accent 8bcbb1)
+foreground=$(get foreground dfede5)
+muted=$(get muted "$(get dark_foreground 64887b)")
+bright=$(get bright_foreground ffffff)
+background=$(get background 101010)
+
+export VALHALLA_SCREENSAVER_BG=$(darken "${background}")
+# Shiny check marks: the theme's bright green/red/blue, else vivid ones
+export VALHALLA_CHECK_COLORS="$(get bright_green 39ff6a) $(get bright_red ff4053) $(get bright_blue 4da3ff)"
+
+args=("$@")
+if [[ " $* " != *" --effect "* && " $* " != *" -R "* && " $* " != *" --random-effect "* ]]; then
+    export VALHALLA_SCREENSAVER_EFFECT=matrix
+    export VALHALLA_SCREENSAVER_ARGS="--rain-color-gradient ${accent} ${muted}
+        --highlight-color ${bright}
+        --final-gradient-stops ${accent} ${foreground}
+        --symbol-swap-chance 0.02 --color-swap-chance 0.004
+        --rain-symbols 0 1 2 3 4 5 6 7 8 9 A B C D E F λ Σ Δ Ω Φ Ψ < > = + * # : . | _ ¦"
+    args+=(--effect matrix)
+fi
+exec /usr/lib/omarchy-screensaver/omarchy-screensaver "${args[@]}"
