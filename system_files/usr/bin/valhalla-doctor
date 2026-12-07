@@ -237,6 +237,25 @@ if [[ ${MODE} != static ]] && (( grub_enabled )); then
 fi
 
 # ---------------------------------------------------------------------------
+section "Firewall (firewalld)"
+command -v firewall-config >/dev/null && ok "firewall-config (Setup > Security > Firewall)" || fail "firewall-config missing"
+[[ -x /usr/bin/valhalla-firewall ]] && ok "valhalla-firewall" || fail "valhalla-firewall missing"
+[[ -f /usr/lib/firewalld/services/valhalla-sunshine.xml ]] && ok "firewalld service valhalla-sunshine" || fail "firewalld service valhalla-sunshine missing"
+grep -q '<service name="ssh"/>' /usr/lib/firewalld/zones/public.xml && fail "the image's public zone still opens SSH" || ok "SSH closed by default in the image's zones"
+grep -q 'sudo ufw' /usr/bin/omarchy-setup-security-sshd /usr/bin/omarchy-install-service-sunshine && fail "SSHD/Sunshine setup still uses ufw" || ok "SSHD and Sunshine setup use firewalld"
+if [[ ${MODE} != static ]]; then
+    systemctl is-active --quiet firewalld && ok "firewalld running" || fail "firewalld not running (sudo systemctl enable --now firewalld)"
+    if ! systemctl is-enabled --quiet sshd 2>/dev/null; then
+        open_ssh=""
+        for z in $(firewall-cmd --get-active-zones 2>/dev/null | awk '!/^[[:space:]]/ {print $1}'); do
+            firewall-cmd --zone="${z}" --query-service=ssh &>/dev/null && open_ssh+=" ${z}"
+        done
+        [[ -z ${open_ssh} ]] && ok "SSH port closed (the SSH server is off)" \
+            || warn "SSH port open in zone(s)${open_ssh} although the SSH server is off – close it: valhalla-firewall ssh close"
+    fi
+fi
+
+# ---------------------------------------------------------------------------
 section "Login screen"
 sddm_theme=$(cat /etc/sddm.conf.d/*.conf /etc/sddm.conf 2>/dev/null | sed -n 's/^\s*Current=//p' | tail -1)
 if [[ -n ${sddm_theme} && -f /usr/share/sddm/themes/${sddm_theme}/Main.qml ]]; then

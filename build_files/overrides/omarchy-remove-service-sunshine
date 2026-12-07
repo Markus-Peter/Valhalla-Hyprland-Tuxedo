@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# omarchy:summary=Remove Sunshine and close Omarchy-managed Moonlight streaming ports.
+# omarchy:requires-sudo=true
+#
+# Valhalla version: removes the Sunshine Flatpak and closes its ports in
+# firewalld (valhalla-firewall).
+
+set -e
+
+APP=dev.lizardbyte.app.Sunshine
+SUNSHINE_ADMIN_APP="Sunshine Admin"
+HYPR_AUTOSTART_FILE="$HOME/.config/hypr/autostart.lua"
+HYPR_AUTOSTART_ENTRY="o.launch_on_start(\"flatpak run $APP\")"
+
+echo "Removing Sunshine..."
+flatpak kill "$APP" 2>/dev/null || true
+valhalla-flatpak remove "$APP" || true
+omarchy-webapp-remove "$SUNSHINE_ADMIN_APP" 2>/dev/null || true
+if [[ -f $HYPR_AUTOSTART_FILE ]]; then
+  grep -Fxv "$HYPR_AUTOSTART_ENTRY" "$HYPR_AUTOSTART_FILE" >"$HYPR_AUTOSTART_FILE.tmp" || true
+  cat "$HYPR_AUTOSTART_FILE.tmp" >"$HYPR_AUTOSTART_FILE" && rm -f "$HYPR_AUTOSTART_FILE.tmp"
+fi
+valhalla-firewall sunshine close
+
+echo ""
+echo "Sunshine has been removed and its Moonlight streaming ports have been closed."

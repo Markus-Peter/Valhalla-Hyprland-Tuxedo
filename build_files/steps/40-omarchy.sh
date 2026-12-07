@@ -274,6 +274,8 @@ python3 "${CTX}/build_files/monitor-panel-patch.py" "${OMA}/shell/plugins/panels
 for override in "${CTX}"/build_files/overrides/*; do
     install -Dm755 "${override}" "/usr/bin/${override##*/}"
 done
+# SSHD setup/removal: firewalld (valhalla-firewall) instead of ufw
+python3 "${CTX}/build_files/firewall-patch.py" /usr/bin
 
 # No Omarchy logo on screen: Valhalla has its own name and logo, and Omarchy's
 # wordmark and mark are Omarchy's. The startup cover after login draws the

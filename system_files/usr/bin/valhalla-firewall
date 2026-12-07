@@ -1,0 +1,78 @@
+#!/usr/bin/bash
+# Valhalla's firewall helper (firewalld). Omarchy's scripts were written for
+# ufw; on Valhalla they call this instead.
+#   valhalla-firewall ssh open        open SSH (port 22), rate limited
+#   valhalla-firewall ssh close       close it again
+#   valhalla-firewall sunshine open   open Sunshine/Moonlight streaming ports for
+#                                     private networks and Tailscale only
+#   valhalla-firewall sunshine close  close them again
+#   valhalla-firewall status          what is open, zone by zone
+# Rules go into the default zone and every active one (not docker, libvirt,
+# trusted and the like), permanently, then firewalld reloads.
+set -euo pipefail
+
+SSH_RULE='rule service name="ssh" accept limit value="10/m"'
+# private IPv4 networks, Tailscale's 100.64.0.0/10 and its IPv6 range
+SUNSHINE_SOURCES=(ipv4:10.0.0.0/8 ipv4:172.16.0.0/12 ipv4:192.168.0.0/16 ipv4:100.64.0.0/10 ipv6:fd7a:115c:a1e0::/48)
+
+fw() { sudo firewall-cmd "$@"; }
+
+zones() {
+    { firewall-cmd --get-default-zone; firewall-cmd --get-active-zones | awk '!/^[[:space:]]/ {print $1}'; } |
+        grep -v -x -E 'docker|libvirt|libvirt-routed|trusted|nm-shared|block|drop' | sort -u
+}
+
+sunshine_rules() {
+    local s
+    for s in "${SUNSHINE_SOURCES[@]}"; do
+        echo "rule family=\"${s%%:*}\" source address=\"${s#*:}\" service name=\"valhalla-sunshine\" accept"
+    done
+}
+
+case "${1:-} ${2:-}" in
+    "ssh open")
+        for z in $(zones); do
+            fw -q --permanent --zone="${z}" --add-rich-rule="${SSH_RULE}" || true
+        done
+        fw -q --reload
+        echo "SSH (port 22) is open, rate limited (10 new connections a minute)."
+        ;;
+    "ssh close")
+        for z in $(firewall-cmd --get-zones); do
+            fw -q --permanent --zone="${z}" --remove-rich-rule="${SSH_RULE}" 2>/dev/null || true
+            fw -q --permanent --zone="${z}" --remove-service=ssh 2>/dev/null || true
+        done
+        fw -q --reload
+        echo "SSH (port 22) is closed in the firewall."
+        ;;
+    "sunshine open")
+        for z in $(zones); do
+            while read -r rule; do
+                fw -q --permanent --zone="${z}" --add-rich-rule="${rule}" || true
+            done < <(sunshine_rules)
+        done
+        fw -q --reload
+        echo "Sunshine's streaming ports are open for private networks and Tailscale."
+        ;;
+    "sunshine close")
+        for z in $(firewall-cmd --get-zones); do
+            while read -r rule; do
+                fw -q --permanent --zone="${z}" --remove-rich-rule="${rule}" 2>/dev/null || true
+            done < <(sunshine_rules)
+        done
+        fw -q --reload
+        echo "Sunshine's streaming ports are closed."
+        ;;
+    "status "*)
+        for z in $(zones); do
+            echo "== ${z}"
+            firewall-cmd --zone="${z}" --list-services
+            firewall-cmd --zone="${z}" --list-ports
+            firewall-cmd --zone="${z}" --list-rich-rules
+        done
+        ;;
+    *)
+        sed -n '2,10s/^# \{0,1\}//p' "$0" >&2
+        exit 2
+        ;;
+esac

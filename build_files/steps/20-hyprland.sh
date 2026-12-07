@@ -165,6 +165,8 @@ APPS=(
     gvfs-afc gvfs-gphoto2
     # Disks (format USB sticks/SD cards), Fedora Media Writer (USB installers)
     gnome-disk-utility mediawriter
+    # Firewall settings (firewalld's own GUI; the firewall itself is in the base)
+    firewall-config
     # Distrobox: CLIs in containers (the way CLAUDE.md names for layer 3)
     distrobox
     # Logitech receivers/devices (solaar-udev: the device permissions)

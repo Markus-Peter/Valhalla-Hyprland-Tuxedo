@@ -63,3 +63,11 @@ The build log prints one line with the real cost: `Stage 2: <n> packages, <n> Mi
 
 - ISO build for this image (Titanoboa, like Valhalla-COSMIC-ASUS-ROG), with a real `/mnt` directory in the live variant (otherwise Anaconda aborts with `systemd-tmpfiles … exited with the code 73`), SDDM autologin for the live user, an "Install Valhalla" launcher, the account page shown, minimum password length 3 for the user.
 - A fixed image tag (e.g. `rc1`) that the ISO installs.
+
+## Firewall (firewalld) – added after RC1
+
+- `valhalla-doctor` → section "Firewall": all ✓. SSH port closed while the SSH server is off.
+- Setup › Security › Firewall opens firewalld's settings window (firewall-config).
+- Setup › Security › SSHD: asks for the password, turns SSH on, prints "SSH (port 22) is open, rate limited". `valhalla-firewall status` shows the rich rule `service name="ssh" accept limit value="10/m"`. Remove › SSHD closes it again.
+- `omarchy install service sunshine`: installs the Sunshine Flatpak, opens its ports for private networks and Tailscale only (`valhalla-firewall status`), adds "Sunshine Admin", starts Sunshine. `omarchy remove service sunshine` undoes all of it.
+- On a system upgraded from an older image: if the doctor still warns that SSH is open, `/etc/firewalld/zones/public.xml` overrides the image; `valhalla-firewall ssh close` fixes it.

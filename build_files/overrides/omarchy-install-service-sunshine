@@ -1,0 +1,52 @@
+#!/bin/bash
+
+# omarchy:summary=Install Sunshine and open Moonlight streaming ports for LAN and Tailscale.
+# omarchy:requires-sudo=true
+#
+# Valhalla version: Sunshine from Flathub (Fedora doesn't package it and /usr
+# is read-only), ports opened with firewalld (valhalla-firewall) instead of ufw.
+
+set -e
+
+APP=dev.lizardbyte.app.Sunshine
+SUNSHINE_ADMIN_APP="Sunshine Admin"
+SUNSHINE_ADMIN_URL="https://localhost:47990"
+SUNSHINE_ADMIN_EXEC="omarchy-launch-webapp $SUNSHINE_ADMIN_URL --ignore-certificate-errors"
+HYPR_AUTOSTART_FILE="$HOME/.config/hypr/autostart.lua"
+HYPR_AUTOSTART_ENTRY="o.launch_on_start(\"flatpak run $APP\")"
+
+sunshine_icon() {
+  local base
+  for base in "$HOME/.local/share/flatpak" /var/lib/flatpak; do
+    for f in "$base/app/$APP/current/active/files/share/sunshine/web/images/logo-sunshine-45.png" \
+             "$base/exports/share/icons/hicolor/256x256/apps/$APP.png"; do
+      [[ -f $f ]] && { echo "$f"; return; }
+    done
+  done
+}
+
+enable_hyprland_autostart() {
+  mkdir -p "$(dirname "$HYPR_AUTOSTART_FILE")"
+  touch "$HYPR_AUTOSTART_FILE"
+  if ! grep -Fxq "$HYPR_AUTOSTART_ENTRY" "$HYPR_AUTOSTART_FILE"; then
+    printf '\n%s\n' "$HYPR_AUTOSTART_ENTRY" >>"$HYPR_AUTOSTART_FILE"
+  fi
+}
+
+echo "Installing Sunshine (Flatpak from Flathub)..."
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user -y --noninteractive flathub "$APP"
+
+echo "Opening Sunshine firewall ports (private networks and Tailscale only)..."
+valhalla-firewall sunshine open
+
+echo "Installing Sunshine admin web app..."
+omarchy-webapp-install "$SUNSHINE_ADMIN_APP" "$SUNSHINE_ADMIN_URL" "$(sunshine_icon)" "$SUNSHINE_ADMIN_EXEC"
+
+echo "Starting Sunshine now and at every login..."
+enable_hyprland_autostart
+pgrep -f "$APP" >/dev/null || setsid uwsm-app -- flatpak run "$APP" >/dev/null 2>&1 < /dev/null &
+
+echo ""
+echo "Sunshine is installed. Open \"$SUNSHINE_ADMIN_APP\" to set a username and password,"
+echo "then pair Moonlight on your other device."

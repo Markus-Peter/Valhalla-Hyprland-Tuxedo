@@ -184,6 +184,23 @@ if grep -qiE 'sway|sericea' /usr/lib/os-release; then
     echo "::error::os-release still names Sway (above)"; grep -iE 'sway|sericea' /usr/lib/os-release; exit 1
 fi
 
+# --- Firewall ---------------------------------------------------------------
+# firewalld (Fedora's) stays on. SSH is closed by default in every zone:
+# Omarchy's SSHD setup opens it, rate limited, when you turn SSH on
+# (valhalla-firewall, firewall-patch.py), and its removal closes it again.
+systemctl enable firewalld.service
+sed -i '/<service name="ssh"\/>/d' /usr/lib/firewalld/zones/*.xml
+if grep -l '<service name="ssh"/>' /usr/lib/firewalld/zones/*.xml; then
+    echo "::error::a firewalld zone still opens SSH (above)"; exit 1
+fi
+firewall-offline-cmd --check-config
+grep -q 'valhalla-firewall ssh open' /usr/bin/omarchy-setup-security-sshd
+grep -q 'valhalla-firewall ssh close' /usr/bin/omarchy-remove-security-sshd
+grep -q 'flatpak install --user' /usr/bin/omarchy-install-service-sunshine
+if grep -l 'sudo ufw' /usr/bin/omarchy-*; then
+    echo "::error::Omarchy commands above still call ufw (Valhalla has firewalld)"; exit 1
+fi
+
 # --- Cleanup ----------------------------------------------------------------
 dnf5 clean all
 rm -rf /var/log/dnf5* /var/lib/dnf /tmp/* || true

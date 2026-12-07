@@ -199,6 +199,18 @@ remove(
     "setup.security.secure-boot",         # Arch boot chain
     "setup.default.editor.plain", "setup.default.editor.cursor",
 )
+# Setup > Security > Firewall: firewalld's settings window, after SSHD
+if "setup.security.sshd" in menu:
+    items = list(menu.items())
+    at = [k for k, _ in items].index("setup.security.sshd") + 1
+    items.insert(at, ("setup.security.firewall", {
+        "icon": "\U000f099d",
+        "label": "Firewall",
+        "description": "firewalld · zones, services, ports",
+        "action": "uwsm-app -- firewall-config",
+    }))
+    menu = dict(items)
+
 # Defaults: only offer what is actually installed (picking a missing one would
 # try to install it with pacman)
 for b in ("chrome", "brave", "brave-origin", "edge", "firefox", "zen", "ladybird"):
