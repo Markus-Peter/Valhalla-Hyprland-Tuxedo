@@ -188,7 +188,15 @@ done < <(jq -r '.dock.pinned[]?' "${pins_file}" 2>/dev/null)
     mkdir -p "${tmp}/.config" "${tmp}/.local/state/omarchy" "${tmp}/run"
     chmod 700 "${tmp}/run"
     cp -r "${OMA}/config/." "${tmp}/.config/"
-    out=$(HOME="${tmp}" XDG_CONFIG_HOME="${tmp}/.config" XDG_RUNTIME_DIR="${tmp}/run" timeout 60 Hyprland --verify-config -c "${tmp}/.config/hypr/hyprland.lua" 2>&1)
+    # Hyprland refuses to run as root (the build does): use an unprivileged user
+    as_user=()
+    if ((EUID == 0)) && have runuser; then
+        chown -R nobody: "${tmp}"
+        chmod 755 "${tmp}"
+        as_user=(runuser -u nobody --)
+    fi
+    out=$("${as_user[@]}" env HOME="${tmp}" XDG_CONFIG_HOME="${tmp}/.config" XDG_RUNTIME_DIR="${tmp}/run" \
+        timeout -k 5 60 Hyprland --verify-config -c "${tmp}/.config/hypr/hyprland.lua" 2>&1)
     rc=$?
     echo "${out}" | tail -15 | sed 's/^/    /'
     if ((rc == 0)); then ok "Hyprland accepts Omarchy's config"; else warn "Hyprland --verify-config exited ${rc} (see above)"; fi

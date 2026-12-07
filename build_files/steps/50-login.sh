@@ -56,28 +56,35 @@ else
 fi
 
 # Load test: SDDM's own greeter in test mode, without a screen. When a theme has
-# an error the greeter says "Fallback to embedded theme"; a theme that loads
+# an error the greeter logs "Fallback to embedded theme"; a theme that loads
 # keeps running until the timeout stops it.
+# The greeter only writes its log to stderr when stderr is a terminal (otherwise
+# it logs to journald, which doesn't exist during the build) – so it runs inside
+# a pseudo-terminal here. Without that the log is empty and the test proves
+# nothing.
 GREETER=$(command -v sddm-greeter-qt6 || true)
 [[ -n ${GREETER} ]] || skip "sddm-greeter-qt6 not found"
 mkdir -p /tmp/sddm-test-runtime
 chmod 700 /tmp/sddm-test-runtime
 set +e
-XDG_RUNTIME_DIR=/tmp/sddm-test-runtime QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
-    timeout 20 "${GREETER}" --test-mode --theme "${THEME}" > /tmp/sddm-test.log 2>&1
+XDG_RUNTIME_DIR=/tmp/sddm-test-runtime QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software USER=root \
+    python3 -c 'import os, pty, sys; sys.exit(os.waitstatus_to_exitcode(pty.spawn(sys.argv[1:])))' \
+    timeout -k 5 20 "${GREETER}" --test-mode --theme "${THEME}" > /tmp/sddm-test.log 2>&1 < /dev/null
 rc=$?
 set -e
-echo "--- sddm-greeter test mode (exit ${rc}; 124 = still running after 20 s = loaded) ---"
+echo "--- sddm-greeter test mode (exit ${rc}; 124 = still running after 20 s) ---"
 cat /tmp/sddm-test.log
-echo "--- end ---"
+echo "--- end of greeter output ---"
 if grep -q 'Fallback to embedded theme' /tmp/sddm-test.log; then
     skip "the theme failed to load in SDDM's test mode (errors above)"
 fi
-if ((rc != 124)); then
-    skip "SDDM's greeter exited on its own in test mode (exit ${rc}) – can't tell whether the theme loads"
+if ! grep -q "Loading file://${THEME}/Main.qml" /tmp/sddm-test.log; then
+    skip "the greeter's log wasn't captured, so the test can't tell whether the theme loads"
 fi
-grep -q 'Loading file://.*valhalla/Main.qml' /tmp/sddm-test.log ||
-    echo "::notice::greeter didn't log which theme it loaded – check the output above"
+if ((rc != 124)); then
+    skip "SDDM's greeter stopped on its own in test mode (exit ${rc})"
+fi
+echo "Login theme loaded in SDDM's test mode without errors"
 
 # Activate
 install -d /etc/sddm.conf.d
