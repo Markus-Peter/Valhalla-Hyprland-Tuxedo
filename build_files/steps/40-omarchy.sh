@@ -140,6 +140,24 @@ for policy in default/polkit/*.policy; do
     [[ -f ${policy} ]] && install -Dm644 "${policy}" "/usr/share/polkit-1/actions/${policy##*/}"
 done
 
+# Passwordless grants for the root helpers Omarchy runs from menus and panels,
+# where there's no terminal to ask for a password (without them every theme
+# switch pops a pkexec prompt). Each rule allows one helper with fixed argument
+# shapes, for %wheel. Left out because their helpers write into read-only /usr
+# on bootc: omarchy-locale-generate (locale-archive) and
+# omarchy-install-chromium-claude (/usr/share/chromium/extensions).
+for rule in omarchy-theme-browser omarchy-theme-splash omarchy-dns omarchy-tzupdate; do
+    install -Dm440 "etc/sudoers.d/${rule}" "/etc/sudoers.d/${rule}"
+    visudo -cf "/etc/sudoers.d/${rule}"
+done
+
+# Chromium machine policy (Fedora's Chromium reads /etc/chromium/policies).
+# omarchy-theme-set-browser-policy writes the theme color only into a managed
+# dir that already exists, so it has to be created here.
+install -d -m755 /etc/chromium/policies/managed /etc/chromium/policies/recommended
+install -m644 -T default/chromium/policies/omarchy.json /etc/chromium/policies/managed/omarchy.json
+install -m644 -T default/chromium/policies/omarchy-recommended.json /etc/chromium/policies/recommended/omarchy.json
+
 # Omarchy's own XKB option (Shift + Caps Lock = Compose), used by its Hyprland
 # keyboard config. libxkbcommon reads /etc/xkb before the system rules.
 cp -a etc/xkb /etc/

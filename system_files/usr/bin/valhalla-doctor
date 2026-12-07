@@ -64,6 +64,22 @@ for p in hyprland uwsm xdg-desktop-portal-hyprland foot sddm; do
 done
 [[ -x /usr/bin/quickshell ]] && ok "quickshell $(/usr/bin/quickshell --version 2>/dev/null | head -1)" || fail "quickshell missing"
 [[ -f /usr/lib/omarchy-hyprland-titlebars/titlebars.so ]] && ok "titlebar plugin present" || fail "titlebar plugin missing"
+# Root helpers Omarchy runs from menus (theme switch) need a passwordless grant.
+# /etc/sudoers.d is root-only: the build audit (root) checks the files, a user
+# asks sudo whether the grant matches.
+for rule in "omarchy-theme-browser:omarchy-theme-set-browser-policy 000000" \
+            "omarchy-theme-splash:omarchy-theme-set-splash-colors 000000 000000 000000 000000"; do
+    file=${rule%%:*} cmd=${rule#*:}
+    if (( EUID == 0 )); then
+        [[ -f /etc/sudoers.d/${file} ]] && ok "sudoers rule ${file}" || fail "sudoers rule missing: /etc/sudoers.d/${file}"
+    elif id -nG | tr ' ' '\n' | grep -qx wheel; then
+        # shellcheck disable=SC2086
+        sudo -n -l -l /usr/bin/${cmd} > /tmp/valhalla-doctor-sudo.$$ 2>/dev/null
+        grep -q '!authenticate' /tmp/valhalla-doctor-sudo.$$ && ok "passwordless: ${cmd%% *}" || fail "${cmd%% *} needs a password (theme switch asks for it) – /etc/sudoers.d/${file} missing"
+        rm -f /tmp/valhalla-doctor-sudo.$$
+    fi
+done
+[[ -d /etc/chromium/policies/managed ]] && ok "Chromium policy dir (theme color)" || fail "/etc/chromium/policies/managed missing – browser won't follow the theme"
 [[ -f ${OMA}/version ]] && ok "Omarchy $(cat "${OMA}/upstream-version" 2>/dev/null || cat "${OMA}/version")" || fail "Omarchy not installed in ${OMA}"
 
 # ---------------------------------------------------------------------------
@@ -209,7 +225,7 @@ done < <(jq -r '.dock.pinned[]?' "${pins_file}" 2>/dev/null)
 section "Your settings"
 lua="${HOME}/.config/hypr/hyprland.lua"
 grep -q 'default/hypr/bootstrap.lua' "${lua}" 2>/dev/null && ok "Hyprland config is Omarchy's" || fail "${lua} isn't Omarchy's (log in with 'Valhalla (Hyprland)' once)"
-[[ -e ${HOME}/.config/omarchy/current/theme ]] && ok "theme: $(readlink -f "${HOME}/.config/omarchy/current/theme" | xargs basename)" || warn "no theme set yet (Omarchy's first run sets one)"
+[[ -s ${HOME}/.local/state/omarchy/current/theme.name ]] && ok "theme: $(cat "${HOME}/.local/state/omarchy/current/theme.name")" || warn "no theme set yet (Omarchy's first run sets one)"
 [[ -f ${HOME}/.local/state/omarchy/workspace-layouts/default.lua ]] && ok "default layout: $(grep -oE '"[a-z]+"' "${HOME}/.local/state/omarchy/workspace-layouts/default.lua" | tr -d '"')" || warn "no default workspace layout"
 [[ -f ${HOME}/.local/state/omarchy/valhalla-session.log ]] && ok "valhalla-session ran ($(tail -1 "${HOME}/.local/state/omarchy/valhalla-session.log" | cut -c1-60))" || warn "valhalla-session never ran (log in with 'Valhalla (Hyprland)')"
 
@@ -219,7 +235,7 @@ if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] && have hyprctl; then
     ok "inside Hyprland (${XDG_CURRENT_DESKTOP:-?})"
     errs=$(hyprctl configerrors 2>/dev/null | grep -v '^\s*$')
     [[ -z ${errs} || ${errs} == "no errors" ]] && ok "no Hyprland config errors" || { fail "Hyprland config errors:"; echo "${errs}" | head -20 | sed 's/^/      /'; }
-    hyprctl plugin list 2>/dev/null | grep -qi titlebar && ok "titlebar plugin loaded" || warn "titlebar plugin not loaded (only needed on floating workspaces)"
+    hyprctl plugin list 2>/dev/null | grep -qiE 'hyprbars|title ?bar' && ok "titlebar plugin loaded" || warn "titlebar plugin not loaded (only needed on floating workspaces)"
     pgrep -u "$(id -u)" -f 'quickshell.*omarchy' >/dev/null && ok "Omarchy shell (bar, dock) running" || fail "Omarchy shell not running – journalctl --user -t omarchy-shell"
     # Can apps actually be started? (the same path a click in the dock takes)
     if have uwsm-app; then
