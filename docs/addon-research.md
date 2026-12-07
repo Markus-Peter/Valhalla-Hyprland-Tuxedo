@@ -35,3 +35,9 @@ Raw data: `docs/addon-research/` (command counts per plugin, README requirement 
 | later | Material Symbols font | 4% | not in Fedora | – |
 
 Tiers 1+2 ≈ 24 MiB installed (<1% of the 4.3 GB image). Tier 3 belongs to the stage-2 AI and network/backup decisions.
+
+## Decision and real cost (2026-12-07, commit 907695c, CI run 47762468061)
+Installed: tiers 1 + 2 (without ydotool – root service that can type into any window), the AI block and the backup block, plus the Material Symbols font (Outlined, Rounded, Sharp from github.com/google/material-design-icons, Apache-2.0, 33 MB).
+- Packages: 26, 428 MiB installed (estimate above: ~431 MiB).
+- Image: 4.01 → 4.19 GiB compressed download (+0.18 GiB), still 65 layers.
+- Build audit: 0 failures; Material Symbols listed by fontconfig.
