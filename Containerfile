@@ -17,7 +17,13 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/tmp \
     bash /ctx/build_files/build-quickshell.sh
 
-# --- Stage 3: the OS image ---------------------------------------------------
+# --- Stage 3: Omarchy's screensaver (Rust), with Valhalla's art -----------
+FROM quay.io/fedora/fedora:${FEDORA_VERSION} AS screensaver
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=tmpfs,dst=/tmp \
+    bash /ctx/build_files/build-screensaver.sh
+
+# --- Stage 4: the OS image ---------------------------------------------------
 # Fedora Sway Atomic is used only as a ready-made Wayland base (SDDM, PipeWire,
 # NetworkManager, portals, fonts). The desktop you log into is Hyprland.
 FROM quay.io/fedora-ostree-desktops/sway-atomic:${FEDORA_VERSION}
@@ -34,6 +40,7 @@ ARG IMAGE_VENDOR=markus-peter
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=bind,from=titlebars,source=/out,target=/titlebars \
     --mount=type=bind,from=quickshell,source=/out,target=/quickshell \
+    --mount=type=bind,from=screensaver,source=/out,target=/screensaver \
     --mount=type=cache,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=secret,id=GITHUB_TOKEN \

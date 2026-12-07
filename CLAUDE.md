@@ -51,9 +51,9 @@ Useful places: `journalctl --user -b -t omarchy-shell` (bar/dock/menu), `hyprctl
 
 | Path | What |
 |---|---|
-| `Containerfile` | 3 stages: titlebar plugin build, Quickshell build, OS image |
+| `Containerfile` | 4 stages: titlebar plugin build, Quickshell build, screensaver build, OS image |
 | `build_files/versions.env` | pinned versions (Hyprland series, Omarchy commit, Quickshell commit, titlebars) |
-| `build_files/build-titlebars.sh`, `build-quickshell.sh` | build stages (plugin/Quickshell must match the image's Hyprland/Qt exactly) |
+| `build_files/build-titlebars.sh`, `build-quickshell.sh`, `build-screensaver.sh` | build stages (plugin/Quickshell must match the image's Hyprland/Qt exactly; screensaver = Omarchy's Rust screensaver with Valhalla's art) |
 | `build_files/steps/*.sh` | run in order: repos, codecs, Hyprland stack, TUXEDO, stage-2 software, Omarchy, fonts, login screen, system, boot look, audit |
 | `build_files/icons/valhalla/` | the Valhalla icon set (default): templates written by `valhalla-src/generate.js`; the drawings are Markus's approved ones – fix names and wiring, don't redraw |
 | `build_files/sddm/valhalla.conf` | login screen look (config for sddm-astronaut-theme) |
