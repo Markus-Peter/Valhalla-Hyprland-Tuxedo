@@ -8,7 +8,10 @@
 // from the current theme: main + main_end (gradient), mark (the one extra
 // colour), shadow.
 const fs = require('fs'), path = require('path');
-const { ICONS } = require('./icons.js'), { svg } = require('./render.js');
+const { ICONS: OWN } = require('./icons.js'), { svg } = require('./render.js');
+// Drawings taken over from Valhalla-COSMIC win, so both builds look the same.
+const { COSMIC } = require('./cosmic-icons.js');
+const ICONS = { ...OWN, ...COSMIC };
 
 // drawing id -> [title, icon names]. An icon name is the Icon= of a desktop
 // entry (for Flatpaks that is the app ID). Names Omarchy's Papercraft set uses
@@ -78,6 +81,16 @@ const NAMES = {
   baobab: ['Disk usage', ['org.gnome.baobab']],
   flatseal: ['Flatseal', ['com.github.tchx84.Flatseal']],
   warehouse: ['Warehouse', ['io.github.flattool.Warehouse']],
+  screenshot: ['Screenshot', ['satty', 'org.gnome.Screenshot']],
+  tcc: ['TUXEDO Control Center', ['tuxedo-control-center']],
+  mediawriter: ['Fedora Media Writer', ['org.fedoraproject.MediaWriter', 'mediawriter']],
+  disks: ['Disks', ['org.gnome.DiskUtility', 'gnome-disks']],
+  virtmanager: ['Virtual Machine Manager', ['virt-manager']],
+  remoteviewer: ['Remote viewer', ['virt-viewer', 'remote-viewer']],
+  solaar: ['Solaar', ['solaar']],
+  printer: ['Printer settings', ['system-config-printer']],
+  dropbox: ['Dropbox', ['dropbox', 'com.dropbox.Client']],
+  opencadstudio: ['OpenCAD Studio', ['open_cad_studio', 'opencadstudio', 'open-cad-studio', 'OpenCADStudio']],
   gearlever: ['Gear Lever', ['it.mijorus.gearlever']],
   localsend: ['LocalSend', ['localsend', 'org.localsend.localsend_app']],
   appimage: ['AppImage', ['application-vnd.appimage', 'appimagekit']],

@@ -55,7 +55,7 @@ Useful places: `journalctl --user -b -t omarchy-shell` (bar/dock/menu), `hyprctl
 | `build_files/versions.env` | pinned versions and checksums (Hyprland series, Omarchy commit, Quickshell commit, titlebars, llama.cpp, screensaver, Handy, Nerd Font, Material Symbols). Markus wants outside dependencies kept few and pinned: no `releases/latest`, no branch names, except Claude desktop |
 | `build_files/build-titlebars.sh`, `build-quickshell.sh`, `build-screensaver.sh` | build stages (plugin/Quickshell must match the image's Hyprland/Qt exactly; screensaver = Omarchy's Rust screensaver with Valhalla's art) |
 | `build_files/steps/*.sh` | run in order: repos, codecs, Hyprland stack, TUXEDO, stage-2 software, Omarchy, fonts, login screen, system, boot look, audit |
-| `build_files/icons/valhalla/` | the Valhalla icon set (default): templates written by `valhalla-src/generate.js`; the drawings are Markus's approved ones – fix names and wiring, don't redraw |
+| `build_files/icons/valhalla/` | the Valhalla icon set (default): templates written by `valhalla-src/generate.js` from `valhalla-src/icons.js` and `valhalla-src/cosmic-icons.js` (taken over from Valhalla-COSMIC, these win). The drawings are Markus's approved ones – fix names and wiring, don't redraw. A drawing that changes in Valhalla-COSMIC is ported here, not re-invented |
 | `build_files/sddm/valhalla.conf` | login screen look (config for sddm-astronaut-theme) |
 | `build_files/menu-patch.py` | Omarchy menu → Valhalla (Flatpaks, removed Arch-only entries, guards) |
 | `build_files/overrides/` | Valhalla versions of Omarchy commands (update via bootc, package checks via rpm) |

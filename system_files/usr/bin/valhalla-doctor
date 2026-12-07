@@ -297,7 +297,7 @@ section "Icon set (Valhalla)"
 vset=${OMA}/icons/valhalla
 vcount=$(find "${vset}" -maxdepth 1 -name '*.svg.tpl' 2>/dev/null | wc -l)
 vown=$(grep -l 'Valhalla icon set' "${vset}"/*.svg.tpl 2>/dev/null | wc -l)
-(( vown >= 160 )) && ok "Valhalla icon set: ${vown} own drawings, ${vcount} templates with Papercraft's underneath" || fail "Valhalla icon set incomplete: ${vown} own drawings (expected 160) in ${vset}"
+(( vown >= 179 )) && ok "Valhalla icon set: ${vown} own drawings, ${vcount} templates with Papercraft's underneath" || fail "Valhalla icon set incomplete: ${vown} own drawings (expected 179) in ${vset}"
 grep -q 'name="valhalla"' /usr/bin/omarchy-icons-current 2>/dev/null && ok "Valhalla is the default icon set" || fail "default icon set is not Valhalla (omarchy-icons-current)"
 [[ -s /usr/share/valhalla/icons.stamp && -x /usr/share/valhalla/hooks/icons-refresh ]] && ok "icon refresh hook + stamp" || fail "icon refresh hook or stamp missing (/usr/share/valhalla)"
 if [[ ${MODE} != static ]]; then

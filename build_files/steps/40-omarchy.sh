@@ -302,9 +302,10 @@ for set in papercraft arcade; do
     done
 done
 
-# Valhalla icon set (the default): 80 drawings in a Viking silhouette style,
-# approved by Markus on 2026-12-07, as templates named after each app's Icon=
-# (build_files/icons/valhalla, written by valhalla-src/generate.js). Papercraft
+# Valhalla icon set (the default): 90 drawings, as templates named after each
+# app's Icon= (build_files/icons/valhalla, written by valhalla-src/generate.js;
+# the ones in valhalla-src/cosmic-icons.js are taken over from Valhalla-COSMIC,
+# so both builds show the same icons). Papercraft
 # is the base underneath, so apps without a Valhalla drawing still take the
 # theme's colours instead of their own.
 VSET="${OMA}/icons/valhalla"
@@ -312,7 +313,8 @@ install -d "${VSET}"
 cp -a "${OMA}"/icons/papercraft/*.svg.tpl "${VSET}/"
 install -m644 "${CTX}"/build_files/icons/valhalla/*.svg.tpl "${VSET}/"
 for icon in foot omarchy-terminal omarchy-browser chromium valhalla-claude org.gnome.Nautilus \
-            io.github.kolunmi.Bazaar vscode firefox org.gnome.Papers application-x-executable; do
+            io.github.kolunmi.Bazaar vscode firefox org.gnome.Papers application-x-executable \
+            tuxedo-control-center virt-manager satty org.freecad.FreeCAD; do
     test -s "${VSET}/${icon}.svg.tpl"
     grep -q 'Valhalla icon set' "${VSET}/${icon}.svg.tpl"
 done
