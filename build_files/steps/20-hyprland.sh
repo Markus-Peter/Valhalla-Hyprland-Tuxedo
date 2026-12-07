@@ -148,4 +148,9 @@ for cmd in gum hyprpicker hyprsunset grim slurp satty cliphist playerctl btop \
     command -v "${cmd}" >/dev/null || echo "::notice::not available: ${cmd}"
 done
 
-rpm -q hyprland uwsm xdg-desktop-portal-hyprland sddm
+# --- Visual Studio Code (repo added in 00-repos.sh) ---------------------------
+dnf5 -y install code
+test -x /usr/bin/code
+test -f /usr/share/applications/code.desktop
+
+rpm -q hyprland uwsm xdg-desktop-portal-hyprland sddm code

@@ -98,7 +98,6 @@ FLATPAKS = {
     "service.slack": "com.slack.Slack",
     "service.wechat": "com.tencent.WeChat",
     # editors
-    "editor.vscode": "com.visualstudio.code",
     "editor.zed": "dev.zed.Zed",
     "editor.sublime": "com.sublimetext.three",
     "editor.helix": "com.helix_editor.Helix",
@@ -128,6 +127,12 @@ menu = {k2: v2 for k, v in menu.items() for k2, v2 in ([(k, v), ("install.store"
 if "install.browser.chromium" in menu:
     menu["install.browser.chromium"]["disabled"] = "true"
     menu["install.browser.chromium"]["description"] = "Part of Valhalla"
+# VS Code too (RPM in the image, not the Flatpak)
+if "install.editor.vscode" in menu:
+    menu["install.editor.vscode"]["disabled"] = "true"
+    menu["install.editor.vscode"]["description"] = "Part of Valhalla"
+    menu["install.editor.vscode"]["action"] = "uwsm-app -- code"
+remove("remove.editor.vscode")
 
 # No Flatpak / needs system packages or services → gone
 remove(

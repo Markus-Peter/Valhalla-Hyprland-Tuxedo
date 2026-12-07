@@ -35,6 +35,18 @@ gpgkey=https://rpm.tuxedocomputers.com/fedora/${TUX_VER}/0x54840598.pub.asc
 skip_if_unavailable=False
 EOF
 
+# --- Visual Studio Code (Microsoft) -------------------------------------------
+# As an RPM, not the Flatpak: its terminal and extensions need the host's
+# tools, and Omarchy's theme sync writes to ~/.config/Code.
+cat > /etc/yum.repos.d/vscode.repo <<'EOF'
+[code]
+name=Visual Studio Code
+baseurl=https://packages.microsoft.com/yumrepos/vscode
+enabled=1
+gpgcheck=1
+gpgkey=https://packages.microsoft.com/keys/microsoft.asc
+EOF
+
 # --- RPM Fusion (codecs) -----------------------------------------------------
 dnf5 -y install \
     "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-${FEDORA}.noarch.rpm" \
