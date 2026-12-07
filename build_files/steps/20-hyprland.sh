@@ -173,6 +173,16 @@ APPS=(
     nautilus-dropbox
     # Cascadia Code, plain and as Nerd Font
     cascadia-code-fonts cascadia-code-nf-fonts
+    # Viewers for Omarchy's file defaults (its own Omaview is Arch-only):
+    # images, videos/music, PDFs (40-omarchy.sh points mimeapps.list at them)
+    imv mpv papers
+    # Input method + Omarchy's XCompose (omarchy-fcitx5.service only starts
+    # when fcitx5 exists; the session already sets QT_IM_MODULE=fcitx)
+    fcitx5 fcitx5-gtk fcitx5-qt fcitx5-qt6
+    # WiFi QR code in the network panel (omarchy-network-qr)
+    qrencode
+    # vipsthumbnail: thumbnails for Omarchy's image pickers (omarchy-menu-images)
+    vips-tools
 )
 dnf5 -y install "${NOKERNEL[@]}" --setopt=install_weak_deps=False "${APPS[@]}"
 rpm -q "${APPS[@]}"

@@ -142,6 +142,22 @@ install -Dm644 default/xdg-terminal-exec/hyprland-xdg-terminals.list /usr/share/
 install -Dm644 default/applications/mimeapps.list /usr/share/applications/mimeapps.list
 sed -i 's/google-chrome\.desktop/chromium.desktop/g' /usr/share/applications/mimeapps.list
 grep -q 'x-scheme-handler/https=chromium.desktop' /usr/share/applications/mimeapps.list
+# Omarchy's own viewers (Omaview, Folio, Omawrite) are Arch-only: images open
+# in imv, videos/music in mpv, folders in Nautilus, Markdown in the editor
+sed -i -E \
+    -e 's#^(image/[^=]+)=omaview\.desktop#\1=imv.desktop#' \
+    -e 's#^((video|audio)/[^=]+)=omaview\.desktop#\1=mpv.desktop#' \
+    -e 's#^(application/ogg)=omaview\.desktop#\1=mpv.desktop#' \
+    -e 's#=folio\.desktop#=org.gnome.Nautilus.desktop#' \
+    -e 's#=omawrite\.desktop#=omarchy-launch-editor.desktop#' \
+    /usr/share/applications/mimeapps.list
+if grep -nE 'omaview|folio|omawrite' /usr/share/applications/mimeapps.list; then
+    echo "::error::mimeapps.list still names an Arch-only Omarchy app (above)"
+    exit 1
+fi
+for entry in imv mpv org.gnome.Papers org.gnome.Nautilus; do
+    test -f "/usr/share/applications/${entry}.desktop"
+done
 install -Dm644 default/fonts/omarchy/omarchy.ttf /usr/share/fonts/omarchy/omarchy.ttf
 for policy in default/polkit/*.policy; do
     [[ -f ${policy} ]] && install -Dm644 "${policy}" "/usr/share/polkit-1/actions/${policy##*/}"
