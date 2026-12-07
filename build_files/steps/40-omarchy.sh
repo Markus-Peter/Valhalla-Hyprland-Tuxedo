@@ -241,6 +241,23 @@ for override in "${CTX}"/build_files/overrides/*; do
     install -Dm755 "${override}" "/usr/bin/${override##*/}"
 done
 
+# No Omarchy logo on screen: Valhalla has its own name and logo, and Omarchy's
+# wordmark and mark are Omarchy's. The startup cover after login draws the
+# Yggdrasil logo in the theme's accent (build_files/omarchy-ui/Logo.qml);
+# the shutdown screen shows it in white like the boot splash
+# (overrides/omarchy-theme-set-splash-icon for the themed copy, this picture
+# for the fallback; 3840x2160 canvas, as ShutdownCover.qml expects).
+test -f "${OMA}/default/splash/ui/Logo.qml"
+install -m644 "${CTX}/build_files/omarchy-ui/Logo.qml" "${OMA}/default/splash/ui/Logo.qml"
+VLOGO="${CTX}/system_files/usr/share/valhalla/branding/valhalla-logo.svg"
+test -f "${OMA}/default/plymouth/shutdown.png"
+sed 's/currentColor/#ffffff/g' "${VLOGO}" |
+    magick -background black -density 400 svg:- -resize 240x240 -flatten \
+        -gravity center -extent 3840x2160 -depth 8 "PNG24:${OMA}/default/plymouth/shutdown.png"
+if grep -q 'wordmarkPath' "${OMA}/default/splash/ui/Logo.qml"; then
+    echo "::error::Omarchy's wordmark is still in Logo.qml"; exit 1
+fi
+
 # App icon sets (Papercraft, Arcade) draw every icon in the theme's colours;
 # apps without one keep their own and stand out in the dock. Valhalla's dock
 # apps get one: Bazaar a drawing of its own (build_files/icons), Nautilus

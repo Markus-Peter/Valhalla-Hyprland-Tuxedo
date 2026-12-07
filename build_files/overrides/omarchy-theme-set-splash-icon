@@ -1,0 +1,18 @@
+#!/usr/bin/bash
+# omarchy:summary=Render the shutdown icon PNG (Valhalla: the Yggdrasil logo)
+# omarchy:args=<accent> <output>
+# omarchy:hidden=true
+#
+# Valhalla version: Omarchy draws its own logo mark here; Valhalla draws its
+# Yggdrasil logo in white, as the boot splash (Plymouth theme "valhalla")
+# shows it, on black. The accent argument is accepted and not used, so the
+# shutdown screen matches the boot splash whatever the theme.
+set -euo pipefail
+[[ $# -eq 2 ]] || { echo "usage: ${0##*/} <accent> <output>" >&2; exit 1; }
+out=$2
+tmp="${out}.tmp.$$"
+trap 'rm -f "${tmp}"' EXIT
+sed 's/currentColor/#ffffff/g' /usr/share/valhalla/branding/valhalla-logo.svg |
+    magick -background black -density 400 svg:- -resize 240x240 -flatten -depth 8 "PNG24:${tmp}"
+mv -f "${tmp}" "${out}"
+trap - EXIT
