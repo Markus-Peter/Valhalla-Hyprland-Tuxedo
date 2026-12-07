@@ -1,5 +1,5 @@
 [Unit]
-Description=Valhalla look for the GRUB boot menu (font, logo, colours, 7 s timeout)
+Description=Valhalla look for the GRUB boot menu (font, logo, colours, 5 s timeout)
 Documentation=file:///usr/libexec/valhalla-grub-sync
 RequiresMountsFor=/boot /var/lib
 After=local-fs.target

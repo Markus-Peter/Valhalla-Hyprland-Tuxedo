@@ -65,7 +65,7 @@ magick -size 8x8 "xc:#${sel}" "${jpeg[@]}" "JPEG:${work}/valhalla/select_c.jpg"
 cat > "${work}/custom.cfg" <<EOF
 ${MARK} at every boot – edits here are overwritten.
 # Remove /boot/grub2/custom.cfg and disable valhalla-grub-sync.service for Fedora's look.
-set timeout=7
+set timeout=5
 set timeout_style=menu
 insmod all_video
 insmod gfxterm

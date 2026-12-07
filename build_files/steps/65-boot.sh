@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# Boot look: the GRUB menu (bigger fonts, logo, theme colours, 7 s) and the
+# Boot look: the GRUB menu (bigger fonts, logo, theme colours, 5 s) and the
 # boot splash (Valhalla logo in white, spinner under it).
 # Runs after 60-system.sh, which has copied system_files (logo, GRUB theme,
 # valhalla-grub-sync) into the image.
@@ -58,7 +58,7 @@ done
 if grep -n '\.png' "${T}/grub2/valhalla/theme.txt"; then
     echo "::error::theme.txt uses a PNG – Fedora's signed GRUB can't read it and drops the theme"; exit 1
 fi
-grep -q '^set timeout=7$' "${T}/grub2/custom.cfg"
+grep -q '^set timeout=5$' "${T}/grub2/custom.cfg"
 if grep -n '@[A-Z]*@' "${T}/grub2/valhalla/theme.txt"; then
     echo "::error::theme.txt has unfilled placeholders (above)"; exit 1
 fi
