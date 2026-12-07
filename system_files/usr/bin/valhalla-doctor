@@ -96,12 +96,12 @@ section "Commands Omarchy's scripts use"
 missing=()
 for cmd in jq hyprctl systemctl busctl flock gum notify-send python3 curl git pgrep pkill \
            update-desktop-database gtk-update-icon-cache wl-copy wpctl pactl nmcli \
-           brightnessctl magick fc-list loginctl xdg-mime findmnt lsblk getent sha256sum; do
+           brightnessctl magick fc-list loginctl xdg-mime findmnt lsblk getent sha256sum powerprofilesctl; do
     have "${cmd}" || missing+=("${cmd}")
 done
 ((${#missing[@]})) && fail "missing: ${missing[*]}" || ok "all core commands present"
 missing=()
-for cmd in playerctl powerprofilesctl bluetoothctl rfkill udisksctl gsettings grim slurp \
+for cmd in playerctl bluetoothctl rfkill udisksctl gsettings grim slurp \
            hyprpicker hyprsunset wtype ffmpeg wf-recorder fastfetch btop tmux ddcutil \
            tesseract zbarimg lspci bc perl socat inotifywait nautilus; do
     have "${cmd}" || missing+=("${cmd}")

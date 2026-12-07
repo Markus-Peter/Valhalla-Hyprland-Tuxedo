@@ -42,7 +42,16 @@ dnf5 -y install "${NOKERNEL[@]}" \
 
 # Power profiles: the base image's tuned-ppd provides the power-profiles-daemon
 # D-Bus API Omarchy talks to, so power-profiles-daemon itself is not installed
-# (the two conflict).
+# (the two conflict). Omarchy's scripts (omarchy-powerprofiles-*) also call its
+# CLI, powerprofilesctl: a plain D-Bus client (Python + GObject) that works with
+# tuned-ppd, so only that one file is taken from Fedora's package.
+PPD_TMP=$(mktemp -d)
+dnf5 download -y --destdir "${PPD_TMP}" power-profiles-daemon
+(cd "${PPD_TMP}" && rpm2cpio power-profiles-daemon-*.rpm | cpio -id --quiet ./usr/bin/powerprofilesctl)
+install -Dm755 "${PPD_TMP}/usr/bin/powerprofilesctl" /usr/bin/powerprofilesctl
+rm -rf "${PPD_TMP}"
+head -1 /usr/bin/powerprofilesctl > /tmp/ppd-shebang.txt
+grep -qx '#!/usr/bin/python3' /tmp/ppd-shebang.txt
 
 # --- uwsm-app: the launcher Omarchy starts EVERY app with ---------------------
 # (terminal, dock, app grid, web apps: `uwsm-app -- <command>`). It is part of
