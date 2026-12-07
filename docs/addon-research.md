@@ -41,3 +41,6 @@ Installed: tiers 1 + 2 (without ydotool – root service that can type into any 
 - Packages: 26, 428 MiB installed (estimate above: ~431 MiB).
 - Image: 4.01 → 4.19 GiB compressed download (+0.18 GiB), still 65 layers.
 - Build audit: 0 failures; Material Symbols listed by fontconfig.
+
+## Stage 2, real cost (RC1, commit cc6e7a8, CI run 47822289914)
+- Build log: `Stage 2: 254 packages, 2013 MiB installed` (without llama-cpp and ROCm; the first RC1 build with them added 7.1 GiB).

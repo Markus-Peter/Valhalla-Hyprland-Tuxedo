@@ -16,7 +16,7 @@ const { ICONS } = require('./icons.js'), { svg } = require('./render.js');
 const NAMES = {
   terminal: ['Terminal', ['foot', 'omarchy-terminal']],
   claudecode: ['Claude Code', ['omarchy-agent-claude']],
-  claude: ['Claude', ['valhalla-claude', 'claude-desktop', 'claude']],
+  claude: ['Claude', ['valhalla-claude', 'claude-desktop', 'claude-desktop-unofficial', 'claude']],
   firefox: ['Firefox', ['firefox', 'org.mozilla.firefox']],
   settings: ['Settings', ['org.gnome.Settings']],
   monitor: ['System monitor', ['btop', 'org.gnome.SystemMonitor', 'nvtop']],

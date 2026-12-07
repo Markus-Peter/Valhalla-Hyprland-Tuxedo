@@ -308,6 +308,7 @@ if [[ ${MODE} != static ]]; then
     for group in docker libvirt; do
         [[ " $(id -nG) " == *" ${group} "* ]] && ok "you are in the ${group} group" || warn "not in the ${group} group yet (valhalla-groups adds admins at boot; log out and in once)"
     done
+    systemctl is-active --quiet docker.socket 2>/dev/null && ok "docker.socket listening" || fail "docker.socket not listening – docker can't connect (journalctl -b -u docker.socket)"
     systemctl is-active --quiet virtqemud.socket 2>/dev/null && ok "libvirt (virtqemud.socket) active" || warn "virtqemud.socket not active – virt-manager can't connect (systemctl status virtqemud.socket)"
 fi
 

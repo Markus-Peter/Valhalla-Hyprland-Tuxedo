@@ -103,6 +103,7 @@ systemctl enable valhalla-flatpak-setup.service
 # nothing until `tailscale up`), admins join the docker and libvirt groups.
 # libvirt: Fedora's presets already enable the modular daemons (virtqemud etc.)
 systemctl enable docker.socket
+test -f /usr/lib/sysusers.d/valhalla-docker.conf   # docker group before docker.socket
 systemctl enable tailscaled.service
 chmod 0755 /usr/libexec/valhalla-groups
 systemctl enable valhalla-groups.service
