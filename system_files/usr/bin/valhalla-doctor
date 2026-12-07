@@ -23,8 +23,8 @@ fails=0
 warns=0
 if [[ -t 1 ]]; then G=$'\e[32m' R=$'\e[31m' Y=$'\e[33m' B=$'\e[1m' N=$'\e[0m'; else G='' R='' Y='' B='' N=''; fi
 ok()      { printf '  %s✓%s %s\n' "$G" "$N" "$*"; }
-fail()    { printf '  %s✗ %s%s\n' "$R" "$*" "$N"; ((fails++)); }
-warn()    { printf '  %s! %s%s\n' "$Y" "$*" "$N"; ((warns++)); }
+fail()    { printf '  %s✗ %s%s\n' "$R" "$*" "$N"; fails=$((fails + 1)); }
+warn()    { printf '  %s! %s%s\n' "$Y" "$*" "$N"; warns=$((warns + 1)); }
 section() { printf '\n%s%s%s\n' "$B" "$*" "$N"; }
 have()    { command -v "$1" &>/dev/null; }
 
@@ -65,6 +65,32 @@ done
 [[ -x /usr/bin/quickshell ]] && ok "quickshell $(/usr/bin/quickshell --version 2>/dev/null | head -1)" || fail "quickshell missing"
 [[ -f /usr/lib/omarchy-hyprland-titlebars/titlebars.so ]] && ok "titlebar plugin present" || fail "titlebar plugin missing"
 [[ -f ${OMA}/version ]] && ok "Omarchy $(cat "${OMA}/upstream-version" 2>/dev/null || cat "${OMA}/version")" || fail "Omarchy not installed in ${OMA}"
+
+# ---------------------------------------------------------------------------
+section "Launching apps"
+# Omarchy starts every app as `uwsm-app -- <command>` (terminal, dock, app grid,
+# web apps). If one of these is missing, nothing opens – with no error on screen.
+for cmd in uwsm uwsm-app setsid gtk-launch xdg-terminal-exec systemd-run dbus-update-activation-environment; do
+    have "${cmd}" && ok "${cmd}" || fail "launch helper missing: ${cmd}"
+done
+[[ -f /usr/lib/systemd/user/wayland-wm-app-daemon.service ]] && ok "uwsm app daemon unit" || fail "wayland-wm-app-daemon.service missing (uwsm-app talks to it)"
+
+section "Commands Omarchy's scripts use"
+# The ones its scripts call most; a missing one breaks menus, panels or keys.
+missing=()
+for cmd in jq hyprctl systemctl busctl flock gum notify-send python3 curl git pgrep pkill \
+           update-desktop-database gtk-update-icon-cache wl-copy wpctl pactl nmcli \
+           brightnessctl magick fc-list loginctl xdg-mime findmnt lsblk getent sha256sum; do
+    have "${cmd}" || missing+=("${cmd}")
+done
+((${#missing[@]})) && fail "missing: ${missing[*]}" || ok "all core commands present"
+missing=()
+for cmd in playerctl powerprofilesctl bluetoothctl rfkill udisksctl gsettings grim slurp \
+           hyprpicker hyprsunset wtype ffmpeg wf-recorder fastfetch btop tmux ddcutil \
+           tesseract zbarimg lspci bc perl socat inotifywait nautilus; do
+    have "${cmd}" || missing+=("${cmd}")
+done
+((${#missing[@]})) && warn "optional, not installed: ${missing[*]}" || ok "all optional commands present"
 
 # ---------------------------------------------------------------------------
 section "Core apps"
@@ -132,6 +158,21 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+section "Login screen"
+sddm_theme=$(cat /etc/sddm.conf.d/*.conf /etc/sddm.conf 2>/dev/null | sed -n 's/^\s*Current=//p' | tail -1)
+if [[ -n ${sddm_theme} && -f /usr/share/sddm/themes/${sddm_theme}/Main.qml ]]; then
+    ok "SDDM theme: ${sddm_theme}"
+else
+    warn "no SDDM theme active (plain built-in login screen)"
+fi
+visible=()
+for session in /usr/share/wayland-sessions/*.desktop /usr/share/xsessions/*.desktop; do
+    [[ -f ${session} ]] || continue
+    grep -qE '^(NoDisplay|Hidden)=true' "${session}" || visible+=("$(sed -n 's/^Name=//p' "${session}" | head -1)")
+done
+ok "sessions offered at login: $(IFS='|'; echo "${visible[*]}" | sed 's/|/, /g')"
+
+# ---------------------------------------------------------------------------
 section "Dock pins"
 pins_file="${HOME}/.config/omarchy/shell.json"
 [[ ${MODE} == static || ! -f ${pins_file} ]] && pins_file="${OMA}/config/omarchy/shell.json"
@@ -144,9 +185,10 @@ done < <(jq -r '.dock.pinned[]?' "${pins_file}" 2>/dev/null)
 [[ ${MODE} == static ]] && {
     section "Hyprland config check (Hyprland --verify-config)"
     tmp=$(mktemp -d)
-    mkdir -p "${tmp}/.config" "${tmp}/.local/state/omarchy"
+    mkdir -p "${tmp}/.config" "${tmp}/.local/state/omarchy" "${tmp}/run"
+    chmod 700 "${tmp}/run"
     cp -r "${OMA}/config/." "${tmp}/.config/"
-    out=$(HOME="${tmp}" XDG_CONFIG_HOME="${tmp}/.config" timeout 60 Hyprland --verify-config -c "${tmp}/.config/hypr/hyprland.lua" 2>&1)
+    out=$(HOME="${tmp}" XDG_CONFIG_HOME="${tmp}/.config" XDG_RUNTIME_DIR="${tmp}/run" timeout 60 Hyprland --verify-config -c "${tmp}/.config/hypr/hyprland.lua" 2>&1)
     rc=$?
     echo "${out}" | tail -15 | sed 's/^/    /'
     if ((rc == 0)); then ok "Hyprland accepts Omarchy's config"; else warn "Hyprland --verify-config exited ${rc} (see above)"; fi
@@ -171,6 +213,12 @@ if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] && have hyprctl; then
     [[ -z ${errs} || ${errs} == "no errors" ]] && ok "no Hyprland config errors" || { fail "Hyprland config errors:"; echo "${errs}" | head -20 | sed 's/^/      /'; }
     hyprctl plugin list 2>/dev/null | grep -qi titlebar && ok "titlebar plugin loaded" || warn "titlebar plugin not loaded (only needed on floating workspaces)"
     pgrep -u "$(id -u)" -f 'quickshell.*omarchy' >/dev/null && ok "Omarchy shell (bar, dock) running" || fail "Omarchy shell not running – journalctl --user -t omarchy-shell"
+    # Can apps actually be started? (the same path a click in the dock takes)
+    if have uwsm-app; then
+        if timeout 20 uwsm-app -- true &>/dev/null; then ok "uwsm-app can start a program"
+        else fail "uwsm-app can't start a program – systemctl --user status wayland-wm-app-daemon.service"; fi
+    fi
+    systemctl --user show-environment 2>/dev/null | grep -q '^WAYLAND_DISPLAY=' && ok "apps started by systemd know the display (WAYLAND_DISPLAY)" || fail "WAYLAND_DISPLAY isn't in systemd's user environment – apps start but can't open a window"
     [[ ${UWSM_FINALIZE_VARNAMES+x} || $(systemctl --user is-active graphical-session.target 2>/dev/null) == active ]] && ok "started via uwsm" || warn "not started via uwsm (use 'Valhalla (Hyprland)' at login)"
 else
     warn "not inside Hyprland – session checks skipped (run me from a terminal in the desktop)"

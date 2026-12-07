@@ -25,6 +25,7 @@ Omarchy expects Arch's names for packages, commands and `.desktop` files. Exampl
 - terminal lookup wants `foot.desktop` (Fedora ships `org.codeberg.dnkl.foot.desktop`) → Omarchy's own entry installed
 - browser: Omarchy wants `chromium.desktop` / `chromium`, Fedora has `chromium-browser` → alias + default
 - `omarchy-pkg-present/missing` map Arch package names to commands (`build_files/overrides/`)
+- **every** app launch is `uwsm-app -- <cmd>`; `uwsm-app` is an optional part of uwsm that Arch ships and the COPR package doesn't → installed from uwsm's source in `20-hyprland.sh`. Symptom when missing: "launching…" and nothing opens
 
 ## First thing to run
 
@@ -49,7 +50,8 @@ Useful places: `journalctl --user -b -t omarchy-shell` (bar/dock/menu), `hyprctl
 | `Containerfile` | 3 stages: titlebar plugin build, Quickshell build, OS image |
 | `build_files/versions.env` | pinned versions (Hyprland series, Omarchy commit, Quickshell commit, titlebars) |
 | `build_files/build-titlebars.sh`, `build-quickshell.sh` | build stages (plugin/Quickshell must match the image's Hyprland/Qt exactly) |
-| `build_files/steps/*.sh` | run in order: repos, codecs, Hyprland stack, TUXEDO, Omarchy, fonts, system, audit |
+| `build_files/steps/*.sh` | run in order: repos, codecs, Hyprland stack, TUXEDO, Omarchy, fonts, login screen, system, audit |
+| `build_files/sddm/valhalla.conf` | login screen look (config for sddm-astronaut-theme) |
 | `build_files/menu-patch.py` | Omarchy menu → Valhalla (Flatpaks, removed Arch-only entries, guards) |
 | `build_files/overrides/` | Valhalla versions of Omarchy commands (update via bootc, package checks via rpm) |
 | `system_files/` | copied into the image as-is (`valhalla-*` commands, session, services) |
@@ -58,7 +60,7 @@ Useful places: `journalctl --user -b -t omarchy-shell` (bar/dock/menu), `hyprctl
 ## Ship a change
 
 1. Edit, commit to `main` with a clear message, push (needs `gh auth login` once).
-2. CI builds (~16 min): `gh run watch` / `gh run list -R Markus-Peter/Valhalla-Hyprland-Tuxedo`. The build log ends with the `valhalla-doctor --static` audit.
+2. CI builds (~16 min): `gh run watch` / `gh run list -R Markus-Peter/Valhalla-Hyprland-Tuxedo`. The build ends with the `valhalla-doctor --static` audit; a failed check (✗) fails the build. When you find a new must-have command, add it to the lists in `valhalla-doctor` so the build checks it from then on.
 3. On the system: `sudo bootc upgrade && systemctl reboot`, log in with **Valhalla (Hyprland)**, run `valhalla-doctor`.
 
 A push cancels a build that is still running – batch related fixes into one push.
@@ -69,3 +71,4 @@ A push cancels a build that is still running – batch related fixes into one pu
 - `test a && test b` doesn't stop `set -e` when `a` fails. One test per line.
 - `find dir -name 'x-*'` also matches `dir` itself – use exact paths.
 - `cp -n` fails on newer coreutils – use `cp --update=none`.
+- `((n++))` returns failure when `n` was 0 – it breaks `cond && fail … || ok …` chains and `set -e`. Use `n=$((n + 1))`.

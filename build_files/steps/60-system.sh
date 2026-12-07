@@ -41,12 +41,17 @@ systemctl set-default graphical.target
 ls -l /etc/systemd/system/display-manager.service
 test -e /etc/systemd/system/display-manager.service
 
-# Valhalla is the session SDDM starts with (it remembers your choice after that)
-install -d /etc/sddm.conf.d
-cat > /etc/sddm.conf.d/10-valhalla.conf <<'EOF'
-[General]
-DefaultSession=valhalla-hyprland.desktop
+# "Valhalla (Hyprland)" is preselected at the very first login. SDDM has no
+# setting for that – it preselects the last session from its state file – so
+# seed that file where it doesn't exist yet (it remembers your choice after).
+rm -f /etc/sddm.conf.d/10-valhalla.conf
+install -d /usr/share/valhalla
+cat > /usr/share/valhalla/sddm-state.conf <<'EOF'
+[Last]
+Session=/usr/share/wayland-sessions/valhalla-hyprland.desktop
 EOF
+echo 'C /var/lib/sddm/state.conf 0600 sddm sddm - /usr/share/valhalla/sddm-state.conf' \
+    > /usr/lib/tmpfiles.d/valhalla-sddm.conf
 test -f /usr/share/wayland-sessions/valhalla-hyprland.desktop
 # Only "Valhalla (Hyprland)" (and Sway as a fallback) on the login screen: the
 # plain Hyprland entries skip valhalla-session's setup. NoDisplay hides them

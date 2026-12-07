@@ -44,6 +44,40 @@ dnf5 -y install "${NOKERNEL[@]}" \
 # D-Bus API Omarchy talks to, so power-profiles-daemon itself is not installed
 # (the two conflict).
 
+# --- uwsm-app: the launcher Omarchy starts EVERY app with ---------------------
+# (terminal, dock, app grid, web apps: `uwsm-app -- <command>`). It is part of
+# uwsm, but an optional one: Arch ships it, the COPR package doesn't. Without it
+# nothing opens. Taken from uwsm's source at the exact version that's installed.
+UWSM_VERSION=$(rpm -q --qf '%{VERSION}' uwsm)
+if [[ ! -x /usr/bin/uwsm-app ]]; then
+    if curl -fsSL -o /tmp/uwsm-app \
+            "https://raw.githubusercontent.com/Vladimir-csp/uwsm/v${UWSM_VERSION}/scripts/uwsm-app.sh" &&
+        grep -q 'wayland-wm-app-daemon' /tmp/uwsm-app; then
+        install -Dm755 /tmp/uwsm-app /usr/bin/uwsm-app
+        for link in uwsm-terminal uwsm-terminal-service uwsm-terminal-scope; do
+            ln -sfn uwsm-app "/usr/bin/${link}"
+        done
+        echo "uwsm-app ${UWSM_VERSION} installed from uwsm's source"
+    else
+        # Same behaviour, a little slower per launch (starts Python each time)
+        echo "::warning::uwsm-app.sh for uwsm ${UWSM_VERSION} not downloadable – installing the 'uwsm app' wrapper"
+        printf '#!/bin/sh\nexec uwsm app "$@"\n' > /usr/bin/uwsm-app
+        chmod 755 /usr/bin/uwsm-app
+    fi
+fi
+test -x /usr/bin/uwsm-app
+test -f /usr/lib/systemd/user/wayland-wm-app-daemon.service   # what uwsm-app talks to
+
+# Other commands Omarchy can't do without, installed by the path it calls them
+# at, so Fedora's package names don't matter (gtk-launch: dock + app grid;
+# dbus-update-activation-environment: gives apps started by systemd the
+# display). The audit step (70-audit.sh) fails the build if one is missing.
+for helper in /usr/bin/gtk-launch /usr/bin/dbus-update-activation-environment /usr/bin/flock /usr/bin/setsid \
+              /usr/bin/update-desktop-database /usr/bin/gtk-update-icon-cache /usr/bin/xdg-mime \
+              /usr/bin/pactl /usr/bin/magick /usr/bin/gum /usr/bin/notify-send /usr/bin/busctl; do
+    [[ -x ${helper} ]] || dnf5 -y install "${NOKERNEL[@]}" "${helper}" || echo "::warning::could not install ${helper}"
+done
+
 # --- Quickshell: Omarchy's build (commit + patches) from the build stage ------
 # It uses Qt's private API, so the Qt here must be exactly the one it was built
 # against.

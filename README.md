@@ -28,7 +28,9 @@ An immutable (bootc / atomic) Fedora image for the **TUXEDO InfinityBook Pro AMD
 | `build_files/steps/30-tuxedo.sh` | TUXEDO modules for the image kernel + TCC |
 | `build_files/steps/40-omarchy.sh` | Omarchy installed into `/usr/share/omarchy` + `/etc/skel`, Valhalla tweaks |
 | `build_files/steps/45-fonts.sh` | JetBrains Mono Nerd Font |
-| `build_files/steps/60-system.sh` | Login screen, services, signing policy, branding |
+| `build_files/steps/50-login.sh` | Login screen: SDDM theme (sddm-astronaut-theme + `build_files/sddm/valhalla.conf`), load-tested during the build |
+| `build_files/steps/60-system.sh` | Display manager, sessions, keyboard, services, signing policy, branding |
+| `build_files/steps/70-audit.sh` | `valhalla-doctor --static`: fails the build if something Omarchy needs is missing |
 | `build_files/overrides/` | Fedora/bootc versions of Omarchy commands that would call `pacman` |
 
 ### Valhalla changes to Omarchy
@@ -68,7 +70,7 @@ Secure Boot must be off (the TUXEDO modules aren't signed with a trusted key).
 
 ## Known gaps (stage 1)
 
-- Login screen is plain SDDM, not Omarchy's own login/boot splash.
+- Login screen is SDDM with a theme in Valhalla's colours, not Omarchy's own login/boot splash (that one knows only one user and one session).
 - Omarchy menu entries that install apps or use Arch tools (pacman, AUR, Limine, Snapper) don't work here.
 - The terminal shell is Fedora's `.bashrc`, not Omarchy's.
 - No apps beyond the essentials (foot, Nautilus, Chromium) – on purpose.
@@ -83,4 +85,4 @@ git add cosign.pub && git commit -m "Add cosign public key" && git push
 
 ## Credits
 
-Desktop shell, configuration, themes and scripts: [Omarchy](https://github.com/omacom/omarchy) by DHH and contributors (MIT). Titlebars: fork of Hypr Development's hyprbars (BSD-3-Clause) by the Omarchy team (MIT). Hyprland packages: COPR nett00n/hyprland.
+Desktop shell, configuration, themes and scripts: [Omarchy](https://github.com/omacom/omarchy) by DHH and contributors (MIT). Login screen: [sddm-astronaut-theme](https://github.com/Keyitdev/sddm-astronaut-theme) by Keyitdev (GPL-3.0-or-later). App launcher helper `uwsm-app`: [uwsm](https://github.com/Vladimir-csp/uwsm) (MIT). Titlebars: fork of Hypr Development's hyprbars (BSD-3-Clause) by the Omarchy team (MIT). Hyprland packages: COPR nett00n/hyprland.
