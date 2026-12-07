@@ -79,6 +79,14 @@ for rule in "omarchy-theme-browser:omarchy-theme-set-browser-policy 000000" \
         rm -f /tmp/valhalla-doctor-sudo.$$
     fi
 done
+# The GRUB menu follows the theme through its own root helper
+if (( EUID == 0 )); then
+    [[ -f /etc/sudoers.d/valhalla-grub ]] && ok "sudoers rule valhalla-grub" || fail "sudoers rule missing: /etc/sudoers.d/valhalla-grub"
+elif id -nG | tr ' ' '\n' | grep -qx wheel; then
+    sudo -n -l -l /usr/libexec/valhalla-grub-colors 000000 000000 000000 > /tmp/valhalla-doctor-sudo.$$ 2>/dev/null
+    grep -q '!authenticate' /tmp/valhalla-doctor-sudo.$$ && ok "passwordless: valhalla-grub-colors" || fail "valhalla-grub-colors needs a password (boot menu won't follow the theme) – /etc/sudoers.d/valhalla-grub missing"
+    rm -f /tmp/valhalla-doctor-sudo.$$
+fi
 [[ -d /etc/chromium/policies/managed ]] && ok "Chromium policy dir (theme color)" || fail "/etc/chromium/policies/managed missing – browser won't follow the theme"
 [[ -f ${OMA}/version ]] && ok "Omarchy $(cat "${OMA}/upstream-version" 2>/dev/null || cat "${OMA}/version")" || fail "Omarchy not installed in ${OMA}"
 
@@ -192,6 +200,28 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+section "Boot look (GRUB menu + splash)"
+splash=$(plymouth-set-default-theme 2>/dev/null)
+[[ ${splash} == valhalla ]] && ok "boot splash: valhalla" || fail "boot splash is '${splash:-none}', not valhalla"
+for f in /usr/share/valhalla/grub/fonts/menu.pf2 /usr/share/valhalla/grub/fonts/small.pf2 \
+         /usr/share/valhalla/grub/theme.txt.in /usr/share/valhalla/branding/valhalla-logo.svg; do
+    [[ -s ${f} ]] && ok "${f##*/}" || fail "missing: ${f}"
+done
+for f in /usr/libexec/valhalla-grub-sync /usr/libexec/valhalla-grub-colors /usr/share/valhalla/hooks/grub-colors; do
+    [[ -x ${f} ]] && ok "${f##*/} executable" || fail "not executable: ${f}"
+done
+systemctl is-enabled valhalla-grub-sync.service > /tmp/valhalla-doctor-grub.$$ 2>&1
+grub_enabled=0
+grep -qx enabled /tmp/valhalla-doctor-grub.$$ && grub_enabled=1
+rm -f /tmp/valhalla-doctor-grub.$$
+(( grub_enabled )) && ok "valhalla-grub-sync.service enabled" || fail "valhalla-grub-sync.service not enabled (GRUB keeps Fedora's look)"
+if [[ ${MODE} != static ]] && (( grub_enabled )); then
+    systemctl show -p Result --value valhalla-grub-sync.service > /tmp/valhalla-doctor-grub.$$ 2>/dev/null
+    grep -qx success /tmp/valhalla-doctor-grub.$$ && ok "valhalla-grub-sync ran this boot" || warn "valhalla-grub-sync failed this boot (journalctl -b -u valhalla-grub-sync)"
+    rm -f /tmp/valhalla-doctor-grub.$$
+fi
+
+# ---------------------------------------------------------------------------
 section "Login screen"
 sddm_theme=$(cat /etc/sddm.conf.d/*.conf /etc/sddm.conf 2>/dev/null | sed -n 's/^\s*Current=//p' | tail -1)
 if [[ -n ${sddm_theme} && -f /usr/share/sddm/themes/${sddm_theme}/Main.qml ]]; then
@@ -245,6 +275,7 @@ lua="${HOME}/.config/hypr/hyprland.lua"
 grep -q 'default/hypr/bootstrap.lua' "${lua}" 2>/dev/null && ok "Hyprland config is Omarchy's" || fail "${lua} isn't Omarchy's (log in with 'Valhalla (Hyprland)' once)"
 [[ -s ${HOME}/.local/state/omarchy/current/theme.name ]] && ok "theme: $(cat "${HOME}/.local/state/omarchy/current/theme.name")" || warn "no theme set yet (Omarchy's first run sets one)"
 [[ -f ${HOME}/.local/state/omarchy/workspace-layouts/default.lua ]] && ok "default layout: $(grep -oE '"[a-z]+"' "${HOME}/.local/state/omarchy/workspace-layouts/default.lua" | tr -d '"')" || warn "no default workspace layout"
+[[ -L ${HOME}/.config/omarchy/hooks/theme-set.d/valhalla-grub-colors ]] && ok "boot menu follows the theme (hook linked)" || warn "boot menu doesn't follow the theme (hook not linked; valhalla-session links it at login)"
 [[ -f ${HOME}/.local/state/omarchy/valhalla-session.log ]] && ok "valhalla-session ran ($(tail -1 "${HOME}/.local/state/omarchy/valhalla-session.log" | cut -c1-60))" || warn "valhalla-session never ran (log in with 'Valhalla (Hyprland)')"
 
 # ---------------------------------------------------------------------------

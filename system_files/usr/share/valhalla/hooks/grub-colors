@@ -1,0 +1,24 @@
+#!/usr/bin/bash
+# Valhalla: the GRUB boot menu takes the current Omarchy theme's colours.
+# Linked into ~/.config/omarchy/hooks/theme-set.d and post-boot.d by
+# valhalla-session; delete those links to keep GRUB's colours as they are.
+colors=${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current/theme/colors.toml
+[[ -r ${colors} ]] || exit 0
+
+get() {
+    sed -nE "s/^$1[[:space:]]*=[[:space:]]*\"#?([0-9A-Fa-f]{6})\".*/\1/p" "${colors}" | head -n 1 | tr 'A-F' 'a-f'
+}
+bg=$(get background)
+fg=$(get foreground)
+accent=$(get accent)
+[[ -n ${bg} && -n ${fg} && -n ${accent} ]] || exit 0
+
+# Already there? Then nothing to do (no sudo, no write to /boot).
+current=/var/lib/valhalla/grub/colors
+want=$(printf 'background=%s\nforeground=%s\naccent=%s' "${bg}" "${fg}" "${accent}")
+if [[ -r ${current} && $(< "${current}") == "${want}" ]]; then
+    exit 0
+fi
+sudo -n /usr/libexec/valhalla-grub-colors "${bg}" "${fg}" "${accent}" >/dev/null 2>&1 ||
+    echo "valhalla: the boot menu's colours could not be updated (sudo rule missing?)" >&2
+exit 0

@@ -1,0 +1,30 @@
+#!/usr/bin/bash
+# Gives the GRUB boot menu the Omarchy theme's colours.
+#   valhalla-grub-colors <background> <foreground> <accent>
+# Six lowercase hex digits each, nothing else: the sudoers rule
+# (/etc/sudoers.d/valhalla-grub) lets members of wheel run exactly this
+# without a password, so a theme change never asks for one.
+set -euo pipefail
+if (( EUID == 0 )); then
+    export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
+fi
+
+if (( $# != 3 )); then
+    echo "Usage: valhalla-grub-colors <background> <foreground> <accent> (6 lowercase hex digits each)" >&2
+    exit 1
+fi
+for colour in "$@"; do
+    if [[ ! ${colour} =~ ^[0-9a-f]{6}$ ]]; then
+        echo "valhalla-grub-colors: expected six lowercase hex digits, got '${colour}'" >&2
+        exit 1
+    fi
+done
+if (( EUID != 0 )); then
+    exec sudo -n /usr/libexec/valhalla-grub-colors "$@"
+fi
+
+STATE=/var/lib/valhalla/grub
+install -d -m 0755 "${STATE}"
+printf 'background=%s\nforeground=%s\naccent=%s\n' "$1" "$2" "$3" > "${STATE}/colors.new"
+mv -f "${STATE}/colors.new" "${STATE}/colors"
+exec /usr/libexec/valhalla-grub-sync

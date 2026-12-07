@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A: Branches & roots. A flowing tree whose crown and roots meet the ring. -->
+  <circle cx="100" cy="100" r="88"/>
+  <!-- trunk -->
+  <path d="M100 152 V82"/>
+  <!-- crown -->
+  <path d="M100 112 C100 92 78 84 52 66"/>
+  <path d="M100 112 C100 92 122 84 148 66"/>
+  <path d="M100 96 C100 78 84 64 72 36"/>
+  <path d="M100 96 C100 78 116 64 128 36"/>
+  <path d="M100 82 V13"/>
+  <path d="M74 99 C64 97 50 98 30 104"/>
+  <path d="M126 99 C136 97 150 98 170 104"/>
+  <!-- roots -->
+  <path d="M100 140 C100 156 82 164 58 176"/>
+  <path d="M100 140 C100 156 118 164 142 176"/>
+  <path d="M100 152 C98 166 94 176 92 187"/>
+  <path d="M100 152 C102 166 106 176 108 187"/>
+  <path d="M82 162 C70 160 52 160 36 152"/>
+  <path d="M118 162 C130 160 148 160 164 152"/>
+</svg>

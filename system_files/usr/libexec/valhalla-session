@@ -69,6 +69,20 @@ mkdir -p "${STATE}" "${CONF}"
             echo "dock pins set to Valhalla's defaults"
         fi
     fi
+
+    # 6. The GRUB boot menu follows the Omarchy theme: a hook on theme change
+    #    and after login (once; delete the links to keep GRUB's colours)
+    if [[ ! -f ${STATE}/valhalla-grub-hooks-set ]]; then
+        for hook in theme-set post-boot; do
+            dir="${CONF}/omarchy/hooks/${hook}.d"
+            mkdir -p "${dir}"
+            if [[ ! -e ${dir}/valhalla-grub-colors ]]; then
+                ln -s /usr/share/valhalla/hooks/grub-colors "${dir}/valhalla-grub-colors"
+            fi
+        done
+        touch "${STATE}/valhalla-grub-hooks-set"
+        echo "GRUB colour hooks linked"
+    fi
 } >> "${LOG}" 2>&1
 
 exec uwsm start -g -1 -e -D Hyprland hyprland.desktop
