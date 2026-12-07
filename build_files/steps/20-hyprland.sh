@@ -148,9 +148,12 @@ for cmd in gum hyprpicker hyprsunset grim slurp satty cliphist playerctl btop \
     command -v "${cmd}" >/dev/null || echo "::notice::not available: ${cmd}"
 done
 
-# --- Visual Studio Code (repo added in 00-repos.sh) ---------------------------
-dnf5 -y install code
+# --- Editors: VS Code (repo added in 00-repos.sh) + Neovim -------------------
+# Neovim is Omarchy's fallback editor (omarchy-launch-editor: Plain, which is
+# Arch-only, else nvim); without it "edit config" entries and $EDITOR fail.
+dnf5 -y install code neovim
 test -x /usr/bin/code
 test -f /usr/share/applications/code.desktop
+test -x /usr/bin/nvim
 
-rpm -q hyprland uwsm xdg-desktop-portal-hyprland sddm code
+rpm -q hyprland uwsm xdg-desktop-portal-hyprland sddm code neovim
