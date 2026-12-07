@@ -116,6 +116,14 @@ done
 have foot && { foot --check-config &>/dev/null && ok "foot config OK" || fail "foot config has errors (foot --check-config)"; }
 have chromium || fail "chromium command missing"
 have code && ok "VS Code $(rpm -q --qf '%{VERSION}' code 2>/dev/null)" || fail "VS Code (code) missing"
+for cmd in mediawriter gnome-disks distrobox solaar dropbox; do
+    have "${cmd}" && ok "${cmd}" || fail "app missing: ${cmd}"
+done
+for mime in image/png application/pdf video/mp4; do
+    grep -l "${mime}" /usr/share/thumbnailers/*.thumbnailer > /tmp/valhalla-doctor-thumb.$$ 2>/dev/null
+    [[ -s /tmp/valhalla-doctor-thumb.$$ ]] && ok "file previews: ${mime}" || fail "no thumbnailer for ${mime} (Nautilus shows no previews)"
+done
+rm -f /tmp/valhalla-doctor-thumb.$$
 browser=$(omarchy-cmd-default-browser 2>/dev/null)
 case "${browser}" in
     "") fail "no default browser (omarchy-cmd-default-browser)" ;;

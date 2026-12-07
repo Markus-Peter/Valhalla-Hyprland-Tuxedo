@@ -156,4 +156,30 @@ test -x /usr/bin/code
 test -f /usr/share/applications/code.desktop
 test -x /usr/bin/nvim
 
+# --- Desktop & apps (taken over from Valhalla-COSMIC's list) -----------------
+# Must-haves: installed strictly, a renamed package fails the build.
+APPS=(
+    # Nautilus previews: images, PDFs, e-books (videos/Office already covered)
+    glycin-thumbnailer papers-thumbnailer gnome-epub-thumbnailer
+    # Nautilus: iPhone/iPad (afc) and cameras (gphoto2)
+    gvfs-afc gvfs-gphoto2
+    # Disks (format USB sticks/SD cards), Fedora Media Writer (USB installers)
+    gnome-disk-utility mediawriter
+    # Distrobox: CLIs in containers (the way CLAUDE.md names for layer 3)
+    distrobox
+    # Logitech receivers/devices (solaar-udev: the device permissions)
+    solaar solaar-udev
+    # Dropbox (RPM Fusion nonfree; the daemon downloads itself on first start)
+    nautilus-dropbox
+    # Cascadia Code, plain and as Nerd Font
+    cascadia-code-fonts cascadia-code-nf-fonts
+)
+dnf5 -y install "${NOKERNEL[@]}" --setopt=install_weak_deps=False "${APPS[@]}"
+rpm -q "${APPS[@]}"
+# Nautilus needs a thumbnailer per kind of file it previews
+for mime in image/png application/pdf video/mp4; do
+    grep -l "${mime}" /usr/share/thumbnailers/*.thumbnailer > /tmp/thumb-hit.txt
+    test -s /tmp/thumb-hit.txt
+done
+
 rpm -q hyprland uwsm xdg-desktop-portal-hyprland sddm code neovim

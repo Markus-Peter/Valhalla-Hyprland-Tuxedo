@@ -92,7 +92,6 @@ FLATPAKS = {
     "browser.zen": "app.zen_browser.zen",
     # services
     "service.bitwarden": "com.bitwarden.desktop",
-    "service.dropbox": "com.dropbox.Client",
     "service.dingtalk": "com.alibabainc.dingtalk",
     "service.signal": "org.signal.Signal",
     "service.slack": "com.slack.Slack",
@@ -133,6 +132,12 @@ if "install.editor.vscode" in menu:
     menu["install.editor.vscode"]["description"] = "Part of Valhalla"
     menu["install.editor.vscode"]["action"] = "uwsm-app -- code"
 remove("remove.editor.vscode")
+# Dropbox too (nautilus-dropbox RPM)
+if "install.service.dropbox" in menu:
+    menu["install.service.dropbox"]["disabled"] = "true"
+    menu["install.service.dropbox"]["description"] = "Part of Valhalla"
+    menu["install.service.dropbox"]["action"] = "uwsm-app -- dropbox start -i"
+remove("remove.service.dropbox")
 
 # No Flatpak / needs system packages or services → gone
 remove(
