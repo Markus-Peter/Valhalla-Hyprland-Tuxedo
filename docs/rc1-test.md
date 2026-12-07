@@ -40,7 +40,7 @@ Check, and note anything that fails:
 | Podman still works | `podman run --rm quay.io/podman/hello` |
 | VMs | `virt-manager` opens and connects to QEMU/KVM; `virsh -c qemu:///system list` (inside a VM this needs nested virtualisation; without it only check that the window opens) |
 | Tailscale | `tailscale status` answers ("Logged out" is fine); `systemctl is-active tailscaled` |
-| Local LLM tools | `llama-cli --version`, `vulkaninfo --summary`, `nvtop` |
+| GPU tools | `vulkaninfo --summary`, `nvtop` |
 | Compilers | `printf 'int main(){return 0;}' > /tmp/t.c && gcc /tmp/t.c -o /tmp/t && /tmp/t` |
 | Coding tools | `shellcheck --version`, `direnv version`, `gdb --version`, `sqlite3 --version`, `git lfs version`, `just --version`, `glow --version` |
 | Handy | starts from the launcher; push-to-talk types into a foot window (it types with `wtype`) |
@@ -49,6 +49,8 @@ Check, and note anything that fails:
 | VPN clients | `nmcli connection add type wireguard` offers the type; OpenVPN/OpenConnect appear in the network settings |
 | VM guest tools | in a virt-manager VM: `systemctl is-active qemu-guest-agent` |
 | Network with Docker + libvirt | after `docker run`, a libvirt VM still gets network (Docker's firewall rules can block forwarding) |
+
+Not installed: `llama-cpp`. Fedora 45 builds it against ROCm; in the first RC1 build (run 47816774387) it pulled in 20 ROCm packages, 4.8 GiB of the 7.1 GiB stage 2 added, although Markus's list drops ROCm ("Vulkan instead"). `35-software.sh` now excludes ROCm and fails the build if any of it gets in. llama.cpp with Vulkan needs another source (upstream release binaries or a Distrobox) – Markus decides.
 
 The build log prints one line with the real cost: `Stage 2: <n> packages, <n> MiB installed`. Put it into `docs/addon-research.md`.
 

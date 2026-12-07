@@ -287,7 +287,7 @@ for cmd in docker virt-manager tailscale gcc g++ cmake make; do
 done
 missing=()
 for cmd in virsh qemu-system-x86_64 virt-install virt-v2v podman-compose podman-tui \
-           llama-cli nvtop vulkaninfo pip3 git-lfs glow just \
+           nvtop vulkaninfo pip3 git-lfs glow just \
            shellcheck direnv strace gdb sqlite3 \
            wg clevis tpm2_getcap smbclient i2cdetect hp-setup; do
     have "${cmd}" || missing+=("${cmd}")

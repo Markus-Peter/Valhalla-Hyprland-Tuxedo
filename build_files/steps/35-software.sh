@@ -13,8 +13,11 @@ BEFORE_MIB=$(rpm_mib)
 BEFORE_COUNT=$(rpm -qa | wc -l)
 
 SOFTWARE=(
-    # --- AI / agentic: local LLMs via Vulkan on the Radeon 880M, GPU monitor --
-    llama-cpp onnxruntime vulkan-tools nvtop
+    # --- AI / agentic: ONNX runtime, Vulkan tools, GPU monitor ----------------
+    # llama-cpp is NOT here: Fedora builds it against ROCm, and installing it
+    # pulled in 20 ROCm packages (4.8 GiB installed) – the stack Markus's list
+    # drops ("Vulkan instead"). llama.cpp with Vulkan needs another source.
+    onnxruntime vulkan-tools nvtop
     python3-pip git-lfs glow just
 
     # --- Coding tools: compilers (npm/pip packages with native parts), Git
@@ -49,10 +52,22 @@ SOFTWARE=(
     hplip
 )
 
+# AMD's ROCm compute stack stays out of the image (see llama-cpp above): a
+# package that needs it is skipped (--skip-broken) and shows up in the list of
+# missing packages below instead of dragging gigabytes in.
+NOROCM=(--exclude='rocm*' --exclude='rocblas*' --exclude='rocsolver*' --exclude='rocsparse*'
+        --exclude='rocrand*' --exclude='rocfft*' --exclude='hipblas*' --exclude='hipsolver*'
+        --exclude='hipcc' --exclude='miopen*' --exclude='migraphx*')
+
 # Weak deps off, as everywhere in this image. --skip-unavailable: a renamed
 # package must not kill the whole build; everything missing is listed below
 # and the must-haves are checked strictly.
-dnf5 -y install "${NOKERNEL[@]}" --setopt=install_weak_deps=False --skip-unavailable "${SOFTWARE[@]}"
+dnf5 -y install "${NOKERNEL[@]}" "${NOROCM[@]}" --setopt=install_weak_deps=False \
+    --skip-unavailable --skip-broken "${SOFTWARE[@]}"
+rpm -qa 'rocm*' 'rocblas*' 'rocsolver*' 'hipblas*' > /tmp/rocm-installed.txt
+if [[ -s /tmp/rocm-installed.txt ]]; then
+    echo "::error::ROCm packages got into the image:"; cat /tmp/rocm-installed.txt; exit 1
+fi
 
 MISSING=()
 for p in "${SOFTWARE[@]}"; do
@@ -96,7 +111,7 @@ github_rpm() {
         return 0
     fi
     echo "$1: ${url}"
-    dnf5 -y install "${NOKERNEL[@]}" "${url}" || echo "::warning::$1: install failed – not installed"
+    dnf5 -y install "${NOKERNEL[@]}" "${NOROCM[@]}" "${url}" || echo "::warning::$1: install failed – not installed"
 }
 # Handy: offline speech-to-text (push-to-talk, types with wtype)
 github_rpm "Handy" cjpais/Handy 'x86_64\.rpm$'
