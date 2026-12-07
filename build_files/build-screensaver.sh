@@ -1,9 +1,7 @@
 #!/usr/bin/bash
 # Build stage: Omarchy's screensaver (github.com/omacom/omarchy-screensaver,
-# MIT), as omarchy-pkgs builds it, with Valhalla's look: its art as the
-# built-in default instead of the "omarchy" box, smaller characters, a theme
-# background, and matrix rain with check marks (screensaver-patch.py; the
-# launcher overrides/omarchy-launch-screensaver passes the theme's colours).
+# MIT), as omarchy-pkgs builds it, with Valhalla's art as the built-in
+# default instead of the "omarchy" box.
 #
 # Output:
 #   /out/root/...   files to copy into the image
@@ -15,7 +13,7 @@ source "${CTX}/build_files/versions.env"
 
 dnf5 -y upgrade --refresh
 dnf5 -y install --setopt=install_weak_deps=False \
-    cargo rust gcc pkgconf-pkg-config curl tar gzip git python3 \
+    cargo rust gcc pkgconf-pkg-config curl tar gzip \
     libxkbcommon-devel fontconfig-devel
 
 name=omarchy-screensaver-${SCREENSAVER_VERSION}
@@ -29,22 +27,8 @@ cd "/tmp/${name}"
 test -f assets/screensaver.txt
 cp "${CTX}/build_files/branding/ascii/screensaver.txt" assets/screensaver.txt
 
-# The effects library (ttfx, MIT) at the commit Cargo.lock pins, patched
-grep -q "ttfx?tag=v0.5.1#${TTFX_COMMIT}" Cargo.lock
-git clone -q https://github.com/omacom/ttfx /tmp/ttfx
-git -C /tmp/ttfx checkout -q "${TTFX_COMMIT}"
-python3 "${CTX}/build_files/screensaver-patch.py" src /tmp/ttfx/src
-cat >> Cargo.toml <<'TOML'
-
-[patch."https://github.com/omacom/ttfx"]
-ttfx = { path = "/tmp/ttfx" }
-TOML
-
 export CARGO_HOME=/tmp/cargo CARGO_TARGET_DIR=/tmp/target
-# Not --locked: the [patch] swaps ttfx's source in Cargo.lock; every other
-# crate stays at its locked version (cargo only re-resolves the patched one)
-cargo build --release
-install -Dm644 /tmp/ttfx/LICENSE /out/root/usr/share/licenses/ttfx/LICENSE
+cargo build --locked --release
 
 # omarchy-launch-screensaver in Omarchy hands off to this path
 install -Dm755 /tmp/target/release/omarchy-launch-screensaver \

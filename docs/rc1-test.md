@@ -29,7 +29,7 @@ Check:
 
 ## 3. Stage-2 software (`build_files/steps/35-software.sh`)
 
-From Markus's sheet "Package List for agentic OS" (decision "Keep"), same names and sources as Valhalla-COSMIC. Docker and Tailscale come from their own repos (`00-repos.sh`); Handy and Claude desktop are RPMs from GitHub releases and are not fatal for the build if they fail. ydotool is left out on purpose.
+From Markus's sheet "Package List for agentic OS" (decision "Keep"), same names and sources as Valhalla-COSMIC. Docker and Tailscale come from their own repos (`00-repos.sh`); Handy is an RPM from its GitHub release at a pinned version with a checksum (`versions.env`, fatal); Claude desktop is the latest release's RPM and is not fatal for the build if it fails. ydotool is left out on purpose.
 
 Check, and note anything that fails:
 
@@ -71,3 +71,28 @@ The build log prints one line with the real cost: `Stage 2: <n> packages, <n> Mi
 - Setup › Security › SSHD: asks for the password, turns SSH on, prints "SSH (port 22) is open, rate limited". `valhalla-firewall status` shows the rich rule `service name="ssh" accept limit value="10/m"`. Remove › SSHD closes it again.
 - `omarchy install service sunshine`: installs the Sunshine Flatpak, opens its ports for private networks and Tailscale only (`valhalla-firewall status`), adds "Sunshine Admin", starts Sunshine. `omarchy remove service sunshine` undoes all of it.
 - On a system upgraded from an older image: if the doctor still warns that SSH is open, `/etc/firewalld/zones/public.xml` overrides the image; `valhalla-firewall ssh close` fixes it.
+
+## Fewer outside dependencies (2026-12-07, evening) – for Claude inside the VM
+
+Markus decided: avoid outside dependencies as far as possible. This build changed three things. `git pull` before you touch anything, then test after `sudo bootc upgrade && systemctl reboot` and tell Markus the result.
+
+**1. Screensaver: Omarchy's original again, the matrix rework is out.**
+`screensaver-patch.py`, the patched copy of ttfx (`[patch]` in Cargo), the Valhalla launcher override and `screensaver-art.py` are removed (reverts ff18bc9, bcc74b2, 32bac25). The screensaver is built unchanged from its pinned release with `cargo build --locked`; only its default art is Valhalla's block logo. Do **not** bring the matrix rain, the check marks or any other patch of the screensaver or ttfx back without asking Markus.
+The screensaver itself stays on purpose: before it was in the image, the desktop froze whenever the idle timer tried to start it. Don't remove it, and don't set `idle.screensaver` to 0, without testing that case and asking Markus.
+
+Test:
+- `omarchy-launch-screensaver force` shows the Valhalla logo with Omarchy's own effects; a key press ends it.
+- Leave the VM idle past the screensaver time (150 s by default): the screensaver starts, later the lock; **no freeze**. If something hangs: `omarchy-debug-idle` and `journalctl --user -b -t omarchy-shell | grep 'omarchy idle'`.
+- A user from an earlier build may still have the character art in `~/.config/omarchy/branding/screensaver.txt` (drawn for smaller characters, so it can be too wide now). `omarchy branding screensaver reset` puts the block logo there. Tell Markus if you had to.
+
+**2. Pinned downloads (`build_files/versions.env`).**
+Handy 0.10.2, JetBrains Mono Nerd Font 3.5.1 (both with sha256, fatal when they don't match) and Material Symbols at a fixed commit. Claude desktop stays on the latest release on purpose (a new one every few days). To update one: change the version and the sha256 together (`sha256sum` of the downloaded file). Don't put `releases/latest` or a branch name back for these.
+
+Test: `rpm -q handy` says 0.10.2; `fc-list | grep -c 'JetBrainsMono Nerd Font'` is not 0; the bar and terminal look as before.
+
+**3. Shutdown screen: the Valhalla logo also on systems set up earlier.**
+Omarchy draws `/var/lib/omarchy/login/shutdown.png` only at a theme switch, and `/var` survives image updates, so Markus still saw Omarchy's logo when shutting down. New: the image carries the picture (`/usr/share/valhalla/branding/shutdown-icon.png`) and `valhalla-shutdown-logo.service` copies it over the old one at every boot.
+
+Test: after the reboot into this build, `valhalla-doctor` says "shutdown screen shows the Valhalla logo"; then shut down or restart once and watch: Yggdrasil, no Omarchy logo, at power-off and at restart. If Omarchy's logo still appears at some moment, note exactly when (before the screen goes black, during Plymouth, at boot) – that would be a different picture than this one.
+
+Rules for this round: one session pushes at a time; a push cancels a running build, so batch fixes; the ISO is not built yet.

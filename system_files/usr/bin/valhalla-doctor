@@ -202,14 +202,16 @@ fi
 # ---------------------------------------------------------------------------
 section "Branding (Valhalla, not Omarchy/Fedora marks)"
 [[ -x /usr/lib/omarchy-screensaver/omarchy-screensaver ]] && ok "screensaver installed" || fail "screensaver missing (/usr/lib/omarchy-screensaver/omarchy-screensaver) – Omarchy starts it when idle"
-[[ -s /usr/share/valhalla/branding/screensaver.txt ]] && ok "screensaver art (logo in characters)" || fail "screensaver art missing (/usr/share/valhalla/branding/screensaver.txt)"
-grep -q 'VALHALLA_SCREENSAVER_EFFECT=matrix' /usr/bin/omarchy-launch-screensaver && ok "screensaver: matrix rain in theme colours" || fail "screensaver launcher is not Valhalla's (overrides/omarchy-launch-screensaver)"
 [[ -f /etc/fastfetch/config.jsonc ]] && ok "About window config (/etc/fastfetch)" || fail "About window config missing (/etc/fastfetch/config.jsonc)"
 grep -q 'Valhalla Hyprland' /etc/fastfetch/config.jsonc 2>/dev/null && ok "About window names Valhalla" || warn "About window doesn't name Valhalla"
 for f in /usr/share/omarchy/icon.txt /usr/share/omarchy/logo.txt; do
     grep -q 'VALHALLA\|▄▄████' "${f}" 2>/dev/null && ok "Valhalla art: ${f##*/}" || fail "Valhalla art missing: ${f}"
 done
 grep -q 'wordmarkPath' /usr/share/omarchy/default/splash/ui/Logo.qml 2>/dev/null && fail "startup cover still draws Omarchy's wordmark" || ok "startup cover draws the Valhalla logo"
+[[ -s /usr/share/valhalla/branding/shutdown-icon.png ]] && ok "shutdown screen: Valhalla logo in the image" || fail "shutdown picture missing (/usr/share/valhalla/branding/shutdown-icon.png)"
+if [[ ${MODE} != static && -e /var/lib/omarchy/login/shutdown.png ]]; then
+    cmp -s /usr/share/valhalla/branding/shutdown-icon.png /var/lib/omarchy/login/shutdown.png && ok "shutdown screen shows the Valhalla logo" || warn "shutdown screen still has an older picture (systemctl status valhalla-shutdown-logo; reboot once)"
+fi
 rpm -q fedora-logos >/dev/null 2>&1 && fail "fedora-logos installed (Fedora's trademarked logos; use generic-logos)" || ok "generic logos (no Fedora marks)"
 if [[ ${MODE} != static ]]; then
     [[ -f ${HOME}/.config/omarchy/branding/about.txt ]] && ok "your About logo is set" || warn "no ~/.config/omarchy/branding/about.txt yet (seeded at the next login)"

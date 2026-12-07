@@ -3,26 +3,22 @@
 # Not packaged in Fedora; taken from the Nerd Fonts GitHub release.
 set -euxo pipefail
 
+# shellcheck source=../versions.env
+source "${CTX}/build_files/versions.env"
+
 AUTH=()
 if [[ -s /run/secrets/GITHUB_TOKEN ]]; then
     AUTH=(-H "Authorization: Bearer $(cat /run/secrets/GITHUB_TOKEN)")
 fi
 
-latest_asset() {
-    # $1 = owner/repo, $2 = regex the asset URL must match
-    curl -fsSL "${AUTH[@]}" "https://api.github.com/repos/$1/releases/latest" \
-        | grep -oE '"browser_download_url": *"[^"]+"' \
-        | cut -d'"' -f4 \
-        | grep -E "$2" \
-        | sed -n 1p   # not head: it would SIGPIPE the pipeline
-}
-
-for font in JetBrainsMono; do
-    URL=$(latest_asset ryanoasis/nerd-fonts "/${font}\.tar\.xz$")
-    echo "Nerd Font ${font}: ${URL}"; test -n "${URL}"
-    mkdir -p "/usr/share/fonts/nerd-fonts/${font}"
-    curl -fsSL "${URL}" | tar -xJ -C "/usr/share/fonts/nerd-fonts/${font}"
-done
+# Pinned release + checksum (versions.env)
+font=JetBrainsMono
+curl -fsSL --retry 3 -o "/tmp/${font}.tar.xz" \
+    "https://github.com/ryanoasis/nerd-fonts/releases/download/v${NERD_FONTS_VERSION}/${font}.tar.xz"
+echo "${JETBRAINSMONO_NF_SHA256}  /tmp/${font}.tar.xz" | sha256sum -c -
+mkdir -p "/usr/share/fonts/nerd-fonts/${font}"
+tar -xJf "/tmp/${font}.tar.xz" -C "/usr/share/fonts/nerd-fonts/${font}"
+rm -f "/tmp/${font}.tar.xz"
 fc-cache -f /usr/share/fonts
 # (no 'fc-list | grep -q': grep quitting early kills fc-list with SIGPIPE under pipefail)
 fc-list : family > /tmp/font-families.txt
@@ -31,8 +27,8 @@ bash "${CTX}/build_files/component.sh" nerd-fonts /usr/share/fonts/nerd-fonts
 
 # Material Symbols – Google's icon font (Apache-2.0), used by Omarchy addons
 # (calendar, Shibumi, OmaQ). Not packaged in Fedora; taken from Google's repo.
-# Best effort: a failed download only warns.
-MS_BASE=https://raw.githubusercontent.com/google/material-design-icons/master/variablefont
+# Pinned to a commit (versions.env). Best effort: a failed download only warns.
+MS_BASE=https://raw.githubusercontent.com/google/material-design-icons/${MATERIAL_SYMBOLS_COMMIT}/variablefont
 install -d /usr/share/fonts/material-symbols
 ms_ok=0
 for style in Outlined Rounded Sharp; do

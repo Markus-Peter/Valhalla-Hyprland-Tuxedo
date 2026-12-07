@@ -8,8 +8,7 @@ licences (texts in /usr/share/licenses/<name>/).
 |---|---|---|
 | Fedora Linux (Fedora Project) | various, per package | base system; "Fedora" is a trademark of Red Hat, Inc. – Valhalla is based on Fedora and ships generic-logos instead of Fedora's logos |
 | Omarchy (© David Heinemeier Hansson, github.com/basecamp/omarchy) | MIT | desktop shell, Hyprland configuration, themes, commands |
-| omarchy-screensaver (© Tobias Lütke, github.com/omacom/omarchy-screensaver) | MIT | screensaver (built with Valhalla's artwork and look) |
-| ttfx (© 37signals / omacom-io, github.com/omacom/ttfx) | MIT | the screensaver's effects (matrix rain, with Valhalla's check marks) |
+| omarchy-screensaver (© Tobias Lütke, github.com/omacom/omarchy-screensaver) | MIT | screensaver (built with Valhalla's artwork) |
 | Omarchy titlebars (hyprbars fork) | BSD-3-Clause / MIT | window titlebars |
 | Quickshell | LGPL-3.0 | shell runtime |
 | Hyprland | BSD-3-Clause | compositor |

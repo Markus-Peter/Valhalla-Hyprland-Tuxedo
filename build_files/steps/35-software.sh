@@ -89,8 +89,8 @@ test -f /usr/lib/systemd/system/docker.socket
 test -f /usr/lib/systemd/system/tailscaled.service
 
 # --- Apps that ship as RPMs in GitHub releases -------------------------------
-# Not fatal: a renamed release file or a GitHub rate limit shouldn't cost a
-# whole build. valhalla-doctor reports what is missing.
+# shellcheck source=../versions.env
+source "${CTX}/build_files/versions.env"
 AUTH=()
 if [[ -s /run/secrets/GITHUB_TOKEN ]]; then
     AUTH=(-H "Authorization: Bearer $(cat /run/secrets/GITHUB_TOKEN)")
@@ -114,18 +114,26 @@ github_rpm() {
     echo "$1: ${url}"
     dnf5 -y install "${NOKERNEL[@]}" "${NOROCM[@]}" "${url}" || echo "::warning::$1: install failed – not installed"
 }
-# Handy: offline speech-to-text (push-to-talk, types with wtype)
-github_rpm "Handy" cjpais/Handy 'x86_64\.rpm$'
-# Claude desktop (the official app, repackaged by claude-desktop-debian)
+# Handy: offline speech-to-text (push-to-talk, types with wtype).
+# Pinned version + checksum (versions.env), so fatal.
+HANDY_RPM="/tmp/Handy-${HANDY_VERSION}-1.x86_64.rpm"
+curl -fsSL --retry 3 "${AUTH[@]}" -o "${HANDY_RPM}" \
+    "https://github.com/cjpais/Handy/releases/download/v${HANDY_VERSION}/Handy-${HANDY_VERSION}-1.x86_64.rpm"
+echo "${HANDY_SHA256}  ${HANDY_RPM}" | sha256sum -c -
+dnf5 -y install "${NOKERNEL[@]}" "${NOROCM[@]}" "${HANDY_RPM}"
+rm -f "${HANDY_RPM}"
+# Claude desktop (the official app, repackaged by claude-desktop-debian).
+# The latest release, on purpose: it gets a new one every few days. Not fatal:
+# a renamed release file or a GitHub rate limit shouldn't cost a whole build;
+# valhalla-doctor reports it when missing.
 github_rpm "Claude desktop" aaddrick/claude-desktop-debian 'claude-desktop[^/]*x86_64\.rpm$'
 rpm -qa > /tmp/rpm-all.txt
-grep -iE '^(handy|claude-desktop)' /tmp/rpm-all.txt || echo "::warning::neither Handy nor Claude desktop is installed"
+grep -i '^handy' /tmp/rpm-all.txt
+grep -i '^claude-desktop' /tmp/rpm-all.txt || echo "::warning::Claude desktop is not installed"
 
 # --- llama.cpp: upstream's Vulkan build (pinned + checksum, so fatal) --------
 # Installed to /usr/lib/llama.cpp; the binaries find their libraries there
 # through RUNPATH=$ORIGIN, and /usr/bin gets a link to each tool.
-# shellcheck source=../versions.env
-source "${CTX}/build_files/versions.env"
 LLAMA_TGZ="llama-${LLAMACPP_BUILD}-bin-ubuntu-vulkan-x64.tar.gz"
 curl -fsSL --retry 3 "${AUTH[@]}" -o "/tmp/${LLAMA_TGZ}" \
     "https://github.com/ggml-org/llama.cpp/releases/download/${LLAMACPP_BUILD}/${LLAMA_TGZ}"

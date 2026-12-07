@@ -107,6 +107,12 @@ test -f /usr/lib/sysusers.d/valhalla-docker.conf   # docker group before docker.
 systemctl enable tailscaled.service
 chmod 0755 /usr/libexec/valhalla-groups
 systemctl enable valhalla-groups.service
+# Shutdown screen: the picture Omarchy would draw at a theme switch (Valhalla's
+# override draws the Yggdrasil logo, the same for every theme), kept in the
+# image so valhalla-shutdown-logo.service can refresh /var after an update.
+omarchy-theme-set-splash-icon ffffff /usr/share/valhalla/branding/shutdown-icon.png
+test -s /usr/share/valhalla/branding/shutdown-icon.png
+systemctl enable valhalla-shutdown-logo.service
 # Automatic updates: download + stage in the background, applied on the next
 # reboot you choose (never reboots on its own)
 if [[ -f /etc/rpm-ostreed.conf ]] && grep -qE '^#?AutomaticUpdatePolicy=' /etc/rpm-ostreed.conf; then

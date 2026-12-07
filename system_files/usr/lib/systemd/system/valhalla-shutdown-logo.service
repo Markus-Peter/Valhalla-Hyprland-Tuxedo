@@ -1,0 +1,16 @@
+[Unit]
+Description=Valhalla logo on the shutdown screen (replaces a picture drawn before an image update)
+# Omarchy draws /var/lib/omarchy/login/shutdown.png only when the theme
+# changes, and /var survives image updates: a system set up before Valhalla
+# had its own logo kept showing Omarchy's. This puts the image's picture there
+# at every boot. Nothing to do before the first theme switch has made the file.
+ConditionPathExists=/var/lib/omarchy/login/shutdown.png
+ConditionPathExists=/usr/share/valhalla/branding/shutdown-icon.png
+RequiresMountsFor=/var/lib
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/install -m 0644 -T /usr/share/valhalla/branding/shutdown-icon.png /var/lib/omarchy/login/shutdown.png
+
+[Install]
+WantedBy=multi-user.target

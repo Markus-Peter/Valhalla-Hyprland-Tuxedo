@@ -45,14 +45,14 @@ Useful places: `journalctl --user -b -t omarchy-shell` (bar/dock/menu), `hyprctl
 
 ## Testing right now: release candidate 1
 
-`docs/rc1-test.md` lists what the 2026-12-07 build added (Valhalla icon set as default, stage-2 software, Docker/Tailscale/libvirt services) and how to test each part. Work through it after the upgrade and report to Markus; the ISO is built once it passes.
+`docs/rc1-test.md` lists what the 2026-12-07 builds added (Valhalla icon set as default, stage-2 software, Docker/Tailscale/libvirt services, firewall) and how to test each part. Its last section, "Fewer outside dependencies", is the newest: the screensaver is Omarchy's original again (no patches – don't bring them back without asking), downloads are pinned in `versions.env`, and the shutdown screen gets the Valhalla logo after an update. Work through it after the upgrade and report to Markus; the ISO is built once it passes.
 
 ## Repo map
 
 | Path | What |
 |---|---|
 | `Containerfile` | 4 stages: titlebar plugin build, Quickshell build, screensaver build, OS image |
-| `build_files/versions.env` | pinned versions (Hyprland series, Omarchy commit, Quickshell commit, titlebars) |
+| `build_files/versions.env` | pinned versions and checksums (Hyprland series, Omarchy commit, Quickshell commit, titlebars, llama.cpp, screensaver, Handy, Nerd Font, Material Symbols). Markus wants outside dependencies kept few and pinned: no `releases/latest`, no branch names, except Claude desktop |
 | `build_files/build-titlebars.sh`, `build-quickshell.sh`, `build-screensaver.sh` | build stages (plugin/Quickshell must match the image's Hyprland/Qt exactly; screensaver = Omarchy's Rust screensaver with Valhalla's art) |
 | `build_files/steps/*.sh` | run in order: repos, codecs, Hyprland stack, TUXEDO, stage-2 software, Omarchy, fonts, login screen, system, boot look, audit |
 | `build_files/icons/valhalla/` | the Valhalla icon set (default): templates written by `valhalla-src/generate.js`; the drawings are Markus's approved ones – fix names and wiring, don't redraw |
