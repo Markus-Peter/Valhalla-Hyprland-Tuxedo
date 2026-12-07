@@ -74,12 +74,25 @@ rm -rf "${OMA}"/themes/*/backgrounds
 install -d /etc/skel/.config
 cp -a config/. /etc/skel/.config/
 
-# foot: Ctrl+V pastes too (Windows habit). Ctrl+V's terminal meaning
-# (insert next key literally) is rarely needed; Ctrl+C stays interrupt.
+# foot: Windows-style copy/paste. Ctrl+V pastes (its terminal meaning, insert
+# next key literally, is rarely needed). Ctrl+C copies the selection and
+# Ctrl+Shift+C sends the interrupt (^C) instead - swapped, since one key
+# can't do both.
 for foot_ini in "${OMA}/config/foot/foot.ini" /etc/skel/.config/foot/foot.ini; do
     sed -i 's/^clipboard-paste=Shift+Insert /clipboard-paste=Control+v Shift+Insert /' "${foot_ini}"
     grep -q '^clipboard-paste=Control+v ' "${foot_ini}"
+    sed -i 's/^clipboard-copy=Control+Insert Control+Shift+c /clipboard-copy=Control+c Control+Insert /' "${foot_ini}"
+    grep -q '^clipboard-copy=Control+c Control+Insert ' "${foot_ini}"
+    grep -q '^\[text-bindings\]' "${foot_ini}"
+    sed -i 's/^\[text-bindings\]$/&\n# Valhalla: Ctrl+C copies, so Ctrl+Shift+C sends the interrupt (^C)\n\\x03=Control+Shift+c/' "${foot_ini}"
+    grep -qx '\\x03=Control+Shift+c' "${foot_ini}"
 done
+# Universal copy (Super+C) sent Ctrl+Shift+C to terminals, which now
+# interrupts: send Ctrl+Insert there, which foot copies with.
+CLIP="${OMA}/default/hypr/bindings/clipboard.lua"
+grep -q 'universal_clipboard_shortcut("CTRL", "C", "CTRL SHIFT", "C")' "${CLIP}"
+sed -i 's/universal_clipboard_shortcut("CTRL", "C", "CTRL SHIFT", "C")/universal_clipboard_shortcut("CTRL", "C", "CTRL", "Insert")/' "${CLIP}"
+grep -q 'universal_clipboard_shortcut("CTRL", "C", "CTRL", "Insert")' "${CLIP}"
 # Hidden helper launchers only – the web-app launchers stay opt-in
 install -d /etc/skel/.local/share/applications
 if compgen -G 'applications/hidden/*.desktop' >/dev/null; then
