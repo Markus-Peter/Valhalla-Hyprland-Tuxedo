@@ -293,6 +293,11 @@ for cmd in virsh qemu-system-x86_64 virt-install virt-v2v podman-compose podman-
     have "${cmd}" || missing+=("${cmd}")
 done
 ((${#missing[@]})) && warn "stage 2, not installed: ${missing[*]}" || ok "all other stage-2 commands present"
+if have llama-server && have llama-cli && llama-server --version >/dev/null 2>&1; then
+    ok "llama.cpp $(cat /usr/lib/llama.cpp/VERSION 2>/dev/null) (Vulkan build from GitHub)"
+else
+    fail "llama.cpp missing or doesn't start (llama-server --version)"
+fi
 [[ -x /usr/libexec/git-core/git-credential-libsecret ]] && ok "git-credential-libsecret (Git passwords in the keyring)" || warn "git-credential-libsecret not installed"
 for p in handy claude-desktop; do
     rpm -qa --qf '%{NAME}\n' 2>/dev/null | grep -i "^${p}" > /tmp/valhalla-doctor-s2.$$

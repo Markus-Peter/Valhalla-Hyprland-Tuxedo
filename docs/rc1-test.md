@@ -50,7 +50,7 @@ Check, and note anything that fails:
 | VM guest tools | in a virt-manager VM: `systemctl is-active qemu-guest-agent` |
 | Network with Docker + libvirt | after `docker run`, a libvirt VM still gets network (Docker's firewall rules can block forwarding) |
 
-Not installed: `llama-cpp`. Fedora 45 builds it against ROCm; in the first RC1 build (run 47816774387) it pulled in 20 ROCm packages, 4.8 GiB of the 7.1 GiB stage 2 added, although Markus's list drops ROCm ("Vulkan instead"). `35-software.sh` now excludes ROCm and fails the build if any of it gets in. llama.cpp with Vulkan needs another source (upstream release binaries or a Distrobox) – Markus decides.
+Not installed: `llama-cpp`. Fedora 45 builds it against ROCm; in the first RC1 build (run 47816774387) it pulled in 20 ROCm packages, 4.8 GiB of the 7.1 GiB stage 2 added, although Markus's list drops ROCm ("Vulkan instead"). `35-software.sh` now excludes ROCm and fails the build if any of it gets in. llama.cpp comes from upstream's Vulkan build instead (pinned in `versions.env` as `LLAMACPP_BUILD` + checksum, installed to `/usr/lib/llama.cpp`, tools linked into `/usr/bin`). Test: `llama-server --version`, `llama-cli --list-devices` (on the laptop it should list the GPU; in a VM with llvmpipe the list is empty).
 
 The build log prints one line with the real cost: `Stage 2: <n> packages, <n> MiB installed`. Put it into `docs/addon-research.md`.
 

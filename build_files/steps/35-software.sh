@@ -16,7 +16,8 @@ SOFTWARE=(
     # --- AI / agentic: ONNX runtime, Vulkan tools, GPU monitor ----------------
     # llama-cpp is NOT here: Fedora builds it against ROCm, and installing it
     # pulled in 20 ROCm packages (4.8 GiB installed) – the stack Markus's list
-    # drops ("Vulkan instead"). llama.cpp with Vulkan needs another source.
+    # drops ("Vulkan instead"). llama.cpp comes from upstream's Vulkan build
+    # instead, further down.
     onnxruntime vulkan-tools nvtop
     python3-pip git-lfs glow just
 
@@ -119,6 +120,39 @@ github_rpm "Handy" cjpais/Handy 'x86_64\.rpm$'
 github_rpm "Claude desktop" aaddrick/claude-desktop-debian 'claude-desktop[^/]*x86_64\.rpm$'
 rpm -qa > /tmp/rpm-all.txt
 grep -iE '^(handy|claude-desktop)' /tmp/rpm-all.txt || echo "::warning::neither Handy nor Claude desktop is installed"
+
+# --- llama.cpp: upstream's Vulkan build (pinned + checksum, so fatal) --------
+# Installed to /usr/lib/llama.cpp; the binaries find their libraries there
+# through RUNPATH=$ORIGIN, and /usr/bin gets a link to each tool.
+# shellcheck source=../versions.env
+source "${CTX}/build_files/versions.env"
+LLAMA_TGZ="llama-${LLAMACPP_BUILD}-bin-ubuntu-vulkan-x64.tar.gz"
+curl -fsSL --retry 3 "${AUTH[@]}" -o "/tmp/${LLAMA_TGZ}" \
+    "https://github.com/ggml-org/llama.cpp/releases/download/${LLAMACPP_BUILD}/${LLAMA_TGZ}"
+echo "${LLAMACPP_SHA256}  /tmp/${LLAMA_TGZ}" | sha256sum -c -
+rm -rf /tmp/llama /usr/lib/llama.cpp
+mkdir -p /tmp/llama
+tar -xzf "/tmp/${LLAMA_TGZ}" -C /tmp/llama
+mv "/tmp/llama/llama-${LLAMACPP_BUILD}" /usr/lib/llama.cpp
+chown -R root:root /usr/lib/llama.cpp
+for tool in /usr/lib/llama.cpp/llama-*; do
+    if [[ -f ${tool} && -x ${tool} ]]; then
+        ln -sf "${tool}" "/usr/bin/${tool##*/}"
+    fi
+done
+echo "${LLAMACPP_BUILD}" > /usr/lib/llama.cpp/VERSION
+rm -rf /tmp/llama "/tmp/${LLAMA_TGZ}"
+# The system libraries it links against (by soname, whatever Fedora calls
+# the package), then: every library resolves (no ROCm, no CUDA), tools start
+dnf5 -y install --setopt=install_weak_deps=False 'libvulkan.so.1()(64bit)' \
+    'libgomp.so.1()(64bit)' 'libssl.so.3()(64bit)' 'libcrypto.so.3()(64bit)' 'libz.so.1()(64bit)'
+# Every library resolves (no ROCm, no CUDA), and the tools start
+ldd /usr/lib/llama.cpp/llama-server /usr/lib/llama.cpp/*.so* > /tmp/llama-ldd.txt
+if grep 'not found' /tmp/llama-ldd.txt; then
+    echo "::error::llama.cpp: libraries missing (above)"; exit 1
+fi
+llama-server --version
+llama-cli --version
 
 # --- What stage 2 cost (for docs/addon-research.md) --------------------------
 AFTER_MIB=$(rpm_mib)
