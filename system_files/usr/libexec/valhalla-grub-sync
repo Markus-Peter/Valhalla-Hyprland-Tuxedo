@@ -42,6 +42,14 @@ mkdir -p "${work}/valhalla"
 cp "${SRC}"/grub/fonts/*.pf2 "${work}/valhalla/"
 sed -e "s/@BG@/${bg}/g" -e "s/@FG@/${fg}/g" -e "s/@ACCENT@/${accent}/g" -e "s/@DIM@/${dim}/g" \
     "${SRC}/grub/theme.txt.in" > "${work}/valhalla/theme.txt"
+# With Secure Boot on, signed GRUB refuses unsigned font files (hardening
+# since the 2022 font CVEs): only its built-in 8x16 font is left. This theme
+# is laid out for that font; custom.cfg picks it when loadfont fails and
+# lowers the resolution so the small font stays readable.
+sed -e 's/^    item_height = 60$/    item_height = 28/' -e 's/^    item_padding = 18$/    item_padding = 10/' \
+    -e 's/^    item_spacing = 8$/    item_spacing = 4/' -e 's/^    height = 40$/    height = 20/' \
+    -e 's/"↑ ↓ choose /"Up\/Down choose /' \
+    "${work}/valhalla/theme.txt" > "${work}/valhalla/theme-sb.txt"
 # Images are baseline JPEGs: Fedora's signed GRUB (Secure Boot, no loadable
 # modules) has a JPEG reader but no PNG reader, and one image it can't read
 # makes it drop the whole theme for the plain text menu. JPEG has no
@@ -66,10 +74,15 @@ set valhalla=\$prefix/valhalla
 if loadfont \$valhalla/menu.pf2; then
   loadfont \$valhalla/small.pf2
   set gfxmode=auto
-  terminal_output gfxterm
   set theme=\$valhalla/theme.txt
-  export theme
+else
+  # Secure Boot: no unsigned fonts, only GRUB's built-in 8x16 one. A lower
+  # resolution makes it bigger on screen (the firmware scales it up).
+  set gfxmode=800x600,1024x768,auto
+  set theme=\$valhalla/theme-sb.txt
 fi
+terminal_output gfxterm
+export theme
 EOF
 
 own_cfg=1

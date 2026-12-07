@@ -48,7 +48,7 @@ T=$(mktemp -d)
 mkdir -p "${T}/grub2"
 sed -e "s#^BOOT=/boot/grub2#BOOT=${T}/grub2#" /usr/libexec/valhalla-grub-sync > "${T}/sync"
 bash "${T}/sync"
-for f in custom.cfg valhalla/theme.txt valhalla/logo.jpg valhalla/select_c.jpg valhalla/menu.pf2 valhalla/small.pf2; do
+for f in custom.cfg valhalla/theme.txt valhalla/theme-sb.txt valhalla/logo.jpg valhalla/select_c.jpg valhalla/menu.pf2 valhalla/small.pf2; do
     test -s "${T}/grub2/${f}"
 done
 # Fedora's signed GRUB reads baseline JPEG only (no PNG, no progressive JPEG)
