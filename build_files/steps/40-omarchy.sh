@@ -241,6 +241,20 @@ for override in "${CTX}"/build_files/overrides/*; do
     install -Dm755 "${override}" "/usr/bin/${override##*/}"
 done
 
+# App icon sets (Papercraft, Arcade) draw every icon in the theme's colours;
+# apps without one keep their own and stand out in the dock. Valhalla's dock
+# apps get one: Bazaar a drawing of its own (build_files/icons), Nautilus
+# Omarchy's folder (Folio's), the Claude web app Omarchy's Claude icon.
+for set in papercraft arcade; do
+    test -d "${OMA}/icons/${set}"
+    install -m644 "${CTX}"/build_files/icons/"${set}"/*.svg.tpl "${OMA}/icons/${set}/"
+    cp "${OMA}/icons/${set}/folio.svg.tpl" "${OMA}/icons/${set}/org.gnome.Nautilus.svg.tpl"
+    cp "${OMA}/icons/${set}/claude-desktop.svg.tpl" "${OMA}/icons/${set}/valhalla-claude.svg.tpl"
+    for icon in io.github.kolunmi.Bazaar org.gnome.Nautilus valhalla-claude; do
+        test -s "${OMA}/icons/${set}/${icon}.svg.tpl"
+    done
+done
+
 # Dock pins: only apps Valhalla has (Omarchy pins its own Arch-only apps)
 DOCK_PINS='["omarchy-browser","omarchy-terminal","valhalla-claude","org.gnome.Nautilus","io.github.kolunmi.Bazaar"]'
 for shell_json in "${OMA}/config/omarchy/shell.json" /etc/skel/.config/omarchy/shell.json; do

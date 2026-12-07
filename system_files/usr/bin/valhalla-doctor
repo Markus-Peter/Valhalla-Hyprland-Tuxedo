@@ -245,6 +245,16 @@ while IFS= read -r pin; do
     elif [[ ${pin} == io.github.kolunmi.Bazaar ]]; then warn "${pin} not installed yet (valhalla-flatpak-setup installs it on first boot with network)"
     else warn "pinned but not installed: ${pin}"; fi
 done < <(jq -r '.dock.pinned[]?' "${pins_file}" 2>/dev/null)
+# Each pinned app has an icon in Omarchy's themed icon sets (else it keeps its
+# own colours and stands out in the dock)
+while IFS= read -r pin; do
+    icon=$(sed -n 's/^Icon=//p' "$(desktop_file "${pin}.desktop")" 2>/dev/null | head -1)
+    icon=${icon:-${pin}}
+    for set in papercraft arcade; do
+        [[ -e ${OMA}/icons/${set}/${icon}.svg.tpl || -e ${OMA}/icons/${set}/${icon}.svg ]] ||
+            warn "dock icon ${icon} has no ${set} version (shown in its own colours)"
+    done
+done < <(jq -r '.dock.pinned[]?' "${pins_file}" 2>/dev/null)
 
 [[ ${MODE} == static ]] && {
     section "Hyprland config check (Hyprland --verify-config)"
