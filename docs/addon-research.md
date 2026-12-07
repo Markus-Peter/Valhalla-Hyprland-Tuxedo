@@ -44,3 +44,6 @@ Installed: tiers 1 + 2 (without ydotool – root service that can type into any 
 
 ## Stage 2, real cost (RC1, commit cc6e7a8, CI run 47822289914)
 - Build log: `Stage 2: 254 packages, 2013 MiB installed` (without llama-cpp and ROCm; the first RC1 build with them added 7.1 GiB).
+
+## Stage 2 with native Steam (commit 4244f46, CI run 47927744856)
+- Build log: `Stage 2: 441 packages, 2704 MiB installed` – Steam, GameMode, MangoHud and the 32-bit Mesa/Vulkan libraries add 187 packages, about 690 MiB.
