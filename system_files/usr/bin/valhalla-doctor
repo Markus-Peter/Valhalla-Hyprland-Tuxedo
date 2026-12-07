@@ -250,11 +250,66 @@ done < <(jq -r '.dock.pinned[]?' "${pins_file}" 2>/dev/null)
 while IFS= read -r pin; do
     icon=$(sed -n 's/^Icon=//p' "$(desktop_file "${pin}.desktop")" 2>/dev/null | head -1)
     icon=${icon:-${pin}}
-    for set in papercraft arcade; do
+    for set in valhalla papercraft arcade; do
         [[ -e ${OMA}/icons/${set}/${icon}.svg.tpl || -e ${OMA}/icons/${set}/${icon}.svg ]] ||
             warn "dock icon ${icon} has no ${set} version (shown in its own colours)"
     done
 done < <(jq -r '.dock.pinned[]?' "${pins_file}" 2>/dev/null)
+
+# ---------------------------------------------------------------------------
+section "Icon set (Valhalla)"
+vset=${OMA}/icons/valhalla
+vcount=$(find "${vset}" -maxdepth 1 -name '*.svg.tpl' 2>/dev/null | wc -l)
+vown=$(grep -l 'Valhalla icon set' "${vset}"/*.svg.tpl 2>/dev/null | wc -l)
+(( vown >= 160 )) && ok "Valhalla icon set: ${vown} own drawings, ${vcount} templates with Papercraft's underneath" || fail "Valhalla icon set incomplete: ${vown} own drawings (expected 160) in ${vset}"
+grep -q 'name="valhalla"' /usr/bin/omarchy-icons-current 2>/dev/null && ok "Valhalla is the default icon set" || fail "default icon set is not Valhalla (omarchy-icons-current)"
+[[ -s /usr/share/valhalla/icons.stamp && -x /usr/share/valhalla/hooks/icons-refresh ]] && ok "icon refresh hook + stamp" || fail "icon refresh hook or stamp missing (/usr/share/valhalla)"
+if [[ ${MODE} != static ]]; then
+    cur=$(omarchy-icons-current --id 2>/dev/null)
+    [[ ${cur} == valhalla ]] && ok "icon set in use: valhalla" || warn "icon set in use: ${cur:-?} (yours to pick: the menu's Icons entry, or omarchy-icons-set Valhalla)"
+    drawn=${HOME}/.local/state/omarchy/current/icons
+    if [[ ${cur} == valhalla ]]; then
+        for icon in foot omarchy-browser org.gnome.Nautilus io.github.kolunmi.Bazaar vscode; do
+            if [[ -s ${drawn}/${icon}.svg ]] && grep -q 'Valhalla icon set' "${drawn}/${icon}.svg"; then ok "drawn in the theme's colours: ${icon}"
+            else warn "not drawn yet: ${icon} (omarchy-theme-set-icons draws them; the post-boot hook does it once after an update)"; fi
+        done
+        grep -l '{{' "${drawn}"/*.svg > /tmp/valhalla-doctor-icons.$$ 2>/dev/null
+        [[ -s /tmp/valhalla-doctor-icons.$$ ]] && fail "drawn icons with unfilled colours: $(head -3 /tmp/valhalla-doctor-icons.$$ | tr '\n' ' ')" || ok "no unfilled colours in drawn icons"
+        rm -f /tmp/valhalla-doctor-icons.$$
+    fi
+    [[ -L ${HOME}/.config/omarchy/hooks/post-boot.d/valhalla-icons-refresh ]] && ok "icon refresh hook linked" || warn "icon refresh hook not linked yet (valhalla-session links it at the next login)"
+fi
+
+# ---------------------------------------------------------------------------
+section "Stage 2 software (agentic, coding, containers & VMs, network)"
+for cmd in docker virt-manager tailscale gcc g++ cmake make; do
+    have "${cmd}" && ok "${cmd}" || fail "missing: ${cmd}"
+done
+missing=()
+for cmd in virsh qemu-system-x86_64 virt-install virt-v2v podman-compose podman-tui \
+           llama-cli nvtop vulkaninfo pip3 git-lfs glow just \
+           shellcheck direnv strace gdb sqlite3 \
+           wg clevis tpm2_getcap smbclient i2cdetect hp-setup; do
+    have "${cmd}" || missing+=("${cmd}")
+done
+((${#missing[@]})) && warn "stage 2, not installed: ${missing[*]}" || ok "all other stage-2 commands present"
+[[ -x /usr/libexec/git-core/git-credential-libsecret ]] && ok "git-credential-libsecret (Git passwords in the keyring)" || warn "git-credential-libsecret not installed"
+for p in handy claude-desktop; do
+    rpm -qa --qf '%{NAME}\n' 2>/dev/null | grep -i "^${p}" > /tmp/valhalla-doctor-s2.$$
+    [[ -s /tmp/valhalla-doctor-s2.$$ ]] && ok "$(head -1 /tmp/valhalla-doctor-s2.$$) (GitHub release RPM)" || warn "${p} not installed (GitHub release RPM – see the build log of 35-software.sh)"
+    rm -f /tmp/valhalla-doctor-s2.$$
+done
+for unit in docker.socket tailscaled.service valhalla-groups.service; do
+    systemctl is-enabled "${unit}" > /tmp/valhalla-doctor-s2.$$ 2>&1
+    grep -qx enabled /tmp/valhalla-doctor-s2.$$ && ok "${unit} enabled" || fail "${unit} not enabled"
+    rm -f /tmp/valhalla-doctor-s2.$$
+done
+if [[ ${MODE} != static ]]; then
+    for group in docker libvirt; do
+        [[ " $(id -nG) " == *" ${group} "* ]] && ok "you are in the ${group} group" || warn "not in the ${group} group yet (valhalla-groups adds admins at boot; log out and in once)"
+    done
+    systemctl is-active --quiet virtqemud.socket 2>/dev/null && ok "libvirt (virtqemud.socket) active" || warn "virtqemud.socket not active – virt-manager can't connect (systemctl status virtqemud.socket)"
+fi
 
 [[ ${MODE} == static ]] && {
     section "Hyprland config check (Hyprland --verify-config)"

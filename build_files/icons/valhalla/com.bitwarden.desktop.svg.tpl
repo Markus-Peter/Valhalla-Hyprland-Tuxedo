@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64">
+  <title>Bitwarden</title>
+  <desc>Valhalla icon set: Split shield.</desc>
+  <defs><linearGradient id="main" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{{ icon_main }}"/><stop offset="1" stop-color="{{ icon_main_end }}"/></linearGradient><mask id="cut" maskUnits="userSpaceOnUse" x="-8" y="-8" width="80" height="80"><rect x="-8" y="-8" width="80" height="80" fill="#fff"/><path d="M14 10H50V30Q48 45 32 55Q16 45 14 30Z" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 15H45V30Q44 41 32 49Z" fill="#000"/></mask></defs><g><g transform="translate(1.5 2)"><g mask="url(#cut)"><path d="M10 6H54V30Q52 48 32 60Q12 48 10 30Z" fill="{{ icon_shadow }}"/></g></g><g mask="url(#cut)"><path d="M10 6H54V30Q52 48 32 60Q12 48 10 30Z" fill="url(#main)"/></g></g></svg>

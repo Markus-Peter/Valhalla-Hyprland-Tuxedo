@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64">
+  <title>Sober</title>
+  <desc>Valhalla icon set: Tilted rune stone.</desc>
+  <defs><linearGradient id="main" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{{ icon_main }}"/><stop offset="1" stop-color="{{ icon_main_end }}"/></linearGradient><mask id="cut" maskUnits="userSpaceOnUse" x="-8" y="-8" width="80" height="80"><rect x="-8" y="-8" width="80" height="80" fill="#fff"/><path d="M18.5 11L54 17.5L46.5 53.5L11 47Z" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 26L40 28.5L37.5 40.5L25.5 38Z" fill="#000"/></mask></defs><g><g transform="translate(1.5 2)"><g mask="url(#cut)"><path d="M15 6L59 14L50 58L6 50Z" fill="{{ icon_shadow }}"/></g></g><g mask="url(#cut)"><path d="M15 6L59 14L50 58L6 50Z" fill="url(#main)"/></g></g></svg>

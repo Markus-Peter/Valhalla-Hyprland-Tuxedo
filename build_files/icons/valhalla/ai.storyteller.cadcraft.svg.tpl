@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64">
+  <title>CADCraft</title>
+  <desc>Valhalla icon set: Set square.</desc>
+  <defs><linearGradient id="main" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{{ icon_main }}"/><stop offset="1" stop-color="{{ icon_main_end }}"/></linearGradient><mask id="cut" maskUnits="userSpaceOnUse" x="-8" y="-8" width="80" height="80"><rect x="-8" y="-8" width="80" height="80" fill="#fff"/><path d="M16 50V27L39 50Z" fill="#000"/><path d="M8 18h4M8 28h4M8 38h4M8 48h4M20 58v-4M30 58v-4M40 58v-4" fill="none" stroke="#000" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><g><g transform="translate(1.5 2)"><g mask="url(#cut)"><path d="M8 58V6L58 58Z" fill="{{ icon_shadow }}"/></g></g><g mask="url(#cut)"><path d="M8 58V6L58 58Z" fill="url(#main)"/></g></g></svg>

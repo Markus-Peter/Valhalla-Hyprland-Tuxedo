@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64">
+  <title>Obsidian</title>
+  <desc>Valhalla icon set: Carved crystal.</desc>
+  <defs><linearGradient id="main" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{{ icon_main }}"/><stop offset="1" stop-color="{{ icon_main_end }}"/></linearGradient><mask id="cut" maskUnits="userSpaceOnUse" x="-8" y="-8" width="80" height="80"><rect x="-8" y="-8" width="80" height="80" fill="#fff"/><path d="M32 4L28 34L21 60M28 34L45 55M28 34L50 21M28 34L12 30" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><g><g transform="translate(1.5 2)"><g mask="url(#cut)"><path d="M32 4L50 21L45 55L21 60L12 30Z" fill="{{ icon_shadow }}"/></g></g><g mask="url(#cut)"><path d="M32 4L50 21L45 55L21 60L12 30Z" fill="url(#main)"/></g></g></svg>

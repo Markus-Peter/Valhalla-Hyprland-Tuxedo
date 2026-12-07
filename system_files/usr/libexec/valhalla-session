@@ -83,6 +83,18 @@ mkdir -p "${STATE}" "${CONF}"
         touch "${STATE}/valhalla-grub-hooks-set"
         echo "GRUB colour hooks linked"
     fi
+
+    # 7. App icons are redrawn once after an image update that changed the
+    #    icon sets (once; delete the link to switch it off)
+    if [[ ! -f ${STATE}/valhalla-icons-hook-set ]]; then
+        dir="${CONF}/omarchy/hooks/post-boot.d"
+        mkdir -p "${dir}"
+        if [[ ! -e ${dir}/valhalla-icons-refresh ]]; then
+            ln -s /usr/share/valhalla/hooks/icons-refresh "${dir}/valhalla-icons-refresh"
+        fi
+        touch "${STATE}/valhalla-icons-hook-set"
+        echo "icon refresh hook linked"
+    fi
 } >> "${LOG}" 2>&1
 
 exec uwsm start -g -1 -e -D Hyprland hyprland.desktop

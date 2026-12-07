@@ -1,0 +1,12 @@
+[Unit]
+Description=Add admin users to the docker and libvirt groups
+After=systemd-user-sessions.service
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/valhalla-groups
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

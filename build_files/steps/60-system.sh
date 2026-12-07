@@ -99,6 +99,13 @@ systemctl enable tccd.service tccd-sleep.service
 systemctl enable bluetooth.service 2>/dev/null || true
 # Flathub + Bazaar (app store) on first boot with network
 systemctl enable valhalla-flatpak-setup.service
+# Stage 2: Docker starts on first use (socket), Tailscale's daemon runs (it does
+# nothing until `tailscale up`), admins join the docker and libvirt groups.
+# libvirt: Fedora's presets already enable the modular daemons (virtqemud etc.)
+systemctl enable docker.socket
+systemctl enable tailscaled.service
+chmod 0755 /usr/libexec/valhalla-groups
+systemctl enable valhalla-groups.service
 # Automatic updates: download + stage in the background, applied on the next
 # reboot you choose (never reboots on its own)
 if [[ -f /etc/rpm-ostreed.conf ]] && grep -qE '^#?AutomaticUpdatePolicy=' /etc/rpm-ostreed.conf; then

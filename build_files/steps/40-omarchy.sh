@@ -255,6 +255,47 @@ for set in papercraft arcade; do
     done
 done
 
+# Valhalla icon set (the default): 80 drawings in a Viking silhouette style,
+# approved by Markus on 2026-12-07, as templates named after each app's Icon=
+# (build_files/icons/valhalla, written by valhalla-src/generate.js). Papercraft
+# is the base underneath, so apps without a Valhalla drawing still take the
+# theme's colours instead of their own.
+VSET="${OMA}/icons/valhalla"
+install -d "${VSET}"
+cp -a "${OMA}"/icons/papercraft/*.svg.tpl "${VSET}/"
+install -m644 "${CTX}"/build_files/icons/valhalla/*.svg.tpl "${VSET}/"
+for icon in foot omarchy-terminal omarchy-browser chromium valhalla-claude org.gnome.Nautilus \
+            io.github.kolunmi.Bazaar vscode firefox org.gnome.Papers application-x-executable; do
+    test -s "${VSET}/${icon}.svg.tpl"
+    grep -q 'Valhalla icon set' "${VSET}/${icon}.svg.tpl"
+done
+# Every template only uses colour roles Omarchy's icon palette knows
+grep -ohE '\{\{ *[a-z_]+ *\}\}' "${CTX}"/build_files/icons/valhalla/*.svg.tpl | sort -u > /tmp/icon-roles.txt
+cat /tmp/icon-roles.txt
+if grep -vE '\{\{ icon_(main|main_end|mark|shadow) \}\}' /tmp/icon-roles.txt; then
+    echo "::error::Valhalla icon templates use unknown colour roles (above)"; exit 1
+fi
+# Valhalla is the set in use until the user picks another (Omarchy: Papercraft)
+grep -q '\[\[ -n \$name \]\] || name="papercraft"' /usr/bin/omarchy-icons-current
+sed -i 's/\[\[ -n \$name \]\] || name="papercraft"/[[ -n $name ]] || name="valhalla"/' /usr/bin/omarchy-icons-current
+grep -q 'name="valhalla"' /usr/bin/omarchy-icons-current
+# The picker's preview sheet, drawn in Tokyo Night like Omarchy's own sets
+# (best effort: without it the picker draws one in the current theme)
+if OMARCHY_PATH="${OMA}" timeout 300 omarchy-icons-preview "${VSET}" "${VSET}/preview.png" "${OMA}/themes/tokyo-night" &&
+    [[ -s ${VSET}/preview.png ]]; then
+    ls -l "${VSET}/preview.png"
+else
+    echo "::warning::no preview.png for the Valhalla icon set (the picker draws its own)"
+    rm -f "${VSET}/preview.png"
+fi
+# Icons are drawn per user, on theme changes. This stamp lets a login after an
+# image update redraw them once (hooks/icons-refresh, linked by valhalla-session).
+install -d /usr/share/valhalla
+find "${OMA}/icons" -type f -name '*.svg*' | sort > /tmp/icon-files.txt
+xargs -d '\n' -a /tmp/icon-files.txt sha256sum > /tmp/icon-sums.txt
+sha256sum < /tmp/icon-sums.txt | cut -d' ' -f1 > /usr/share/valhalla/icons.stamp
+cat /usr/share/valhalla/icons.stamp
+
 # Dock pins: only apps Valhalla has (Omarchy pins its own Arch-only apps)
 DOCK_PINS='["omarchy-browser","omarchy-terminal","valhalla-claude","org.gnome.Nautilus","io.github.kolunmi.Bazaar"]'
 for shell_json in "${OMA}/config/omarchy/shell.json" /etc/skel/.config/omarchy/shell.json; do

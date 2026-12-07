@@ -43,6 +43,10 @@ Useful places: `journalctl --user -b -t omarchy-shell` (bar/dock/menu), `hyprctl
 - System files: `sudo bootc usr-overlay` makes `/usr` writable **until the next reboot** – edit, test, then put the real change in the repo.
 - Menu changes: edit `build_files/menu-patch.py`, run `python3 build_files/menu-patch.py /tmp/menu.jsonc` on a copy of `/usr/share/omarchy/default/omarchy/omarchy-menu.jsonc`, then `omarchy-menu refresh`.
 
+## Testing right now: release candidate 1
+
+`docs/rc1-test.md` lists what the 2026-12-07 build added (Valhalla icon set as default, stage-2 software, Docker/Tailscale/libvirt services) and how to test each part. Work through it after the upgrade and report to Markus; the ISO is built once it passes.
+
 ## Repo map
 
 | Path | What |
@@ -50,7 +54,8 @@ Useful places: `journalctl --user -b -t omarchy-shell` (bar/dock/menu), `hyprctl
 | `Containerfile` | 3 stages: titlebar plugin build, Quickshell build, OS image |
 | `build_files/versions.env` | pinned versions (Hyprland series, Omarchy commit, Quickshell commit, titlebars) |
 | `build_files/build-titlebars.sh`, `build-quickshell.sh` | build stages (plugin/Quickshell must match the image's Hyprland/Qt exactly) |
-| `build_files/steps/*.sh` | run in order: repos, codecs, Hyprland stack, TUXEDO, Omarchy, fonts, login screen, system, audit |
+| `build_files/steps/*.sh` | run in order: repos, codecs, Hyprland stack, TUXEDO, stage-2 software, Omarchy, fonts, login screen, system, boot look, audit |
+| `build_files/icons/valhalla/` | the Valhalla icon set (default): templates written by `valhalla-src/generate.js`; the drawings are Markus's approved ones – fix names and wiring, don't redraw |
 | `build_files/sddm/valhalla.conf` | login screen look (config for sddm-astronaut-theme) |
 | `build_files/menu-patch.py` | Omarchy menu → Valhalla (Flatpaks, removed Arch-only entries, guards) |
 | `build_files/overrides/` | Valhalla versions of Omarchy commands (update via bootc, package checks via rpm) |

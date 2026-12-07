@@ -1,5 +1,6 @@
 #!/usr/bin/bash
-# Third-party repositories: Hyprland COPR, TUXEDO, RPM Fusion
+# Third-party repositories: Hyprland COPR, TUXEDO, VS Code, RPM Fusion, Docker CE,
+# Tailscale
 set -euxo pipefail
 
 FEDORA=$(rpm -E %fedora)
@@ -52,5 +53,17 @@ dnf5 -y install \
     "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-${FEDORA}.noarch.rpm" \
     "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-${FEDORA}.noarch.rpm"
 dnf5 -y install rpmfusion-free-release-tainted
+
+# --- Docker CE (stage 2: containers) -------------------------------------------
+curl -fsSL https://download.docker.com/linux/fedora/docker-ce.repo -o /etc/yum.repos.d/docker-ce.repo
+# Docker is sometimes late with a repo for a brand-new Fedora release; fall back
+# to the previous release's packages if ours does not exist yet.
+if ! curl -fsSL -o /dev/null "https://download.docker.com/linux/fedora/${FEDORA}/x86_64/stable/repodata/repomd.xml"; then
+    echo "Docker CE repo for Fedora ${FEDORA} missing, using $((FEDORA - 1))"
+    sed -i "s/\$releasever/$((FEDORA - 1))/g" /etc/yum.repos.d/docker-ce.repo
+fi
+
+# --- Tailscale (stage 2: mesh VPN) -------------------------------------------
+curl -fsSL https://pkgs.tailscale.com/stable/fedora/tailscale.repo -o /etc/yum.repos.d/tailscale.repo
 
 dnf5 -y makecache

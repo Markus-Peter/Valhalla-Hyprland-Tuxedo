@@ -26,6 +26,8 @@ An immutable (bootc / atomic) Fedora image for the **TUXEDO InfinityBook Pro AMD
 | `build_files/steps/10-codecs.sh` | Full codecs |
 | `build_files/steps/20-hyprland.sh` | Hyprland (exact build), plugin, Quickshell, runtime tools |
 | `build_files/steps/30-tuxedo.sh` | TUXEDO modules for the image kernel + TCC |
+| `build_files/steps/35-software.sh` | Stage-2 software: local-LLM tools, compilers, virt-manager/libvirt/QEMU, Docker, Tailscale, VPN clients, printing, Handy, Claude desktop |
+| `build_files/icons/valhalla/` | Valhalla icon set (default; 80 drawings, recoloured per theme), written by `valhalla-src/generate.js` |
 | `build_files/steps/40-omarchy.sh` | Omarchy installed into `/usr/share/omarchy` + `/etc/skel`, Valhalla tweaks |
 | `build_files/steps/45-fonts.sh` | JetBrains Mono Nerd Font |
 | `build_files/steps/50-login.sh` | Login screen: SDDM theme (sddm-astronaut-theme + `build_files/sddm/valhalla.conf`), load-tested during the build |

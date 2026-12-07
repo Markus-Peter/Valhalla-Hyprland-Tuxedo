@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64">
+  <title>Notion</title>
+  <desc>Valhalla icon set: N on a rune tablet.</desc>
+  <defs><linearGradient id="main" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{{ icon_main }}"/><stop offset="1" stop-color="{{ icon_main_end }}"/></linearGradient><mask id="cut" maskUnits="userSpaceOnUse" x="-8" y="-8" width="80" height="80"><rect x="-8" y="-8" width="80" height="80" fill="#fff"/><path d="M10 14L19 18V57M19 18L55 15" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 25h6l11 18V25h5v27h-6L30 34v18h-5z" fill="#000"/></mask></defs><g><g transform="translate(1.5 2)"><g mask="url(#cut)"><path d="M10 9L45 6L56 15V55L19 58L10 50Z" fill="{{ icon_shadow }}"/></g></g><g mask="url(#cut)"><path d="M10 9L45 6L56 15V55L19 58L10 50Z" fill="url(#main)"/></g></g></svg>

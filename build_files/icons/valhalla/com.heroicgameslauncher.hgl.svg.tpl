@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64">
+  <title>Heroic</title>
+  <desc>Valhalla icon set: Sword on a shield.</desc>
+  <defs><linearGradient id="main" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{{ icon_main }}"/><stop offset="1" stop-color="{{ icon_main_end }}"/></linearGradient><mask id="cut" maskUnits="userSpaceOnUse" x="-8" y="-8" width="80" height="80"><rect x="-8" y="-8" width="80" height="80" fill="#fff"/><path d="M16 12H48V30Q46 44 32 53Q18 44 16 30Z" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 15h4v26l-2 4-2-4z" fill="#000"/><path d="M23 41h18v3H23z" fill="#000"/><path d="M30.5 44h3v6h-3z" fill="#000"/></mask></defs><g><g transform="translate(1.5 2)"><g mask="url(#cut)"><path d="M12 8H52V30Q50 47 32 58Q14 47 12 30Z" fill="{{ icon_shadow }}"/></g></g><g mask="url(#cut)"><path d="M12 8H52V30Q50 47 32 58Q14 47 12 30Z" fill="url(#main)"/></g></g></svg>

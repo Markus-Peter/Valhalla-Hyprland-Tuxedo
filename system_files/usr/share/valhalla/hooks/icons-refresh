@@ -1,0 +1,19 @@
+#!/usr/bin/bash
+# Valhalla: after an image update that changed the icon sets, draw the app
+# icons again, once. Omarchy only draws them when the theme or the set changes,
+# so new or changed drawings would otherwise not show up.
+# Linked into ~/.config/omarchy/hooks/post-boot.d by valhalla-session; delete
+# that link to switch this off.
+state=${XDG_STATE_HOME:-$HOME/.local/state}/omarchy
+stamp=/usr/share/valhalla/icons.stamp
+seen=${state}/valhalla-icons.stamp
+[[ -r ${stamp} ]] || exit 0
+if [[ -r ${seen} && $(< "${seen}") == "$(< "${stamp}")" ]]; then
+    exit 0
+fi
+# No theme yet (very first login): the first theme switch draws them
+[[ -e ${state}/current/theme/colors.toml ]] || exit 0
+if omarchy-theme-set-icons; then
+    cp -f "${stamp}" "${seen}"
+fi
+exit 0

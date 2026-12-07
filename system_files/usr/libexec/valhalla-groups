@@ -1,0 +1,28 @@
+#!/usr/bin/bash
+# Adds every admin user (member of "wheel") to the docker and libvirt groups,
+# so Docker and virt-manager work without sudo.
+#
+# On atomic systems system groups live in /usr/lib/group (nss-altfiles), where
+# usermod cannot add members. Copy the group line to /etc/group first.
+set -euo pipefail
+
+for group in docker libvirt; do
+    if ! grep -q "^${group}:" /etc/group; then
+        line=$(grep "^${group}:" /usr/lib/group 2>/dev/null || true)
+        if [[ -n "${line}" ]]; then
+            echo "${line}" >> /etc/group
+        else
+            groupadd -r "${group}" 2>/dev/null || true
+        fi
+    fi
+done
+
+wheel_users=$(getent group wheel | cut -d: -f4 | tr ',' ' ')
+for user in ${wheel_users}; do
+    for group in docker libvirt; do
+        if [[ " $(id -nG "${user}") " != *" ${group} "* ]]; then
+            usermod -aG "${group}" "${user}"
+            echo "Added ${user} to ${group}"
+        fi
+    done
+done
