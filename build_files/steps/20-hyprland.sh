@@ -151,9 +151,9 @@ done
 # --- Editors: VS Code (repo added in 00-repos.sh) + Neovim -------------------
 # Neovim is Omarchy's fallback editor (omarchy-launch-editor: Plain, which is
 # Arch-only, else nvim); without it "edit config" entries and $EDITOR fail.
-dnf5 -y install code neovim
+dnf5 -y install "${NOKERNEL[@]}" --setopt=install_weak_deps=False code neovim
 test -x /usr/bin/code
-test -f /usr/share/applications/code.desktop
+test -f /usr/share/applications/com.microsoft.VSCode.desktop
 test -x /usr/bin/nvim
 
 # --- Desktop & apps (taken over from Valhalla-COSMIC's list) -----------------
