@@ -67,7 +67,7 @@ Secure Boot must be off (the TUXEDO modules aren't signed with a trusted key).
 ## Apps
 
 - **App Store**: Bazaar (Flathub) is installed on the first boot with network; also Menu → Install → App Store, and in the dock.
-- Menu → Install has Flatpak entries for common apps (browsers, VS Code, Zed, Signal, Slack, Steam …).
+- Menu → Install has Flatpak entries for common apps (browsers, VS Code, Zed, Signal, Slack …). Steam is part of the image (native RPM).
 - Chromium is built in (Omarchy's web apps need it); Claude is available as a web app.
 
 ## Known gaps (stage 1)

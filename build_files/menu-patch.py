@@ -102,7 +102,6 @@ FLATPAKS = {
     "editor.helix": "com.helix_editor.Helix",
     "editor.emacs": "org.gnu.emacs",
     # gaming
-    "gaming.steam": "com.valvesoftware.Steam",
     "gaming.retroarch": "org.libretro.RetroArch",
     "gaming.minecraft": "com.mojang.Minecraft",
     "gaming.moonlight": "com.moonlight_stream.Moonlight",
@@ -138,6 +137,12 @@ if "install.service.dropbox" in menu:
     menu["install.service.dropbox"]["description"] = "Part of Valhalla"
     menu["install.service.dropbox"]["action"] = "uwsm-app -- dropbox start -i"
 remove("remove.service.dropbox")
+# Steam too (native RPM in the image, not the Flatpak – decided 2026-12-07)
+if "install.gaming.steam" in menu:
+    menu["install.gaming.steam"]["disabled"] = "true"
+    menu["install.gaming.steam"]["description"] = "Part of Valhalla"
+    menu["install.gaming.steam"]["action"] = "uwsm-app -- steam"
+remove("remove.gaming.steam")
 
 # No Flatpak / needs system packages or services → gone
 remove(

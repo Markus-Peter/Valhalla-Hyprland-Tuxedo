@@ -340,6 +340,12 @@ for p in handy claude-desktop; do
     [[ -s /tmp/valhalla-doctor-s2.$$ ]] && ok "$(head -1 /tmp/valhalla-doctor-s2.$$) (GitHub release RPM)" || warn "${p} not installed (GitHub release RPM – see the build log of 35-software.sh)"
     rm -f /tmp/valhalla-doctor-s2.$$
 done
+have steam && ok "Steam (native RPM)" || fail "missing: steam (native RPM, 35-software.sh)"
+for cmd in gamemoderun mangohud; do
+    have "${cmd}" && ok "${cmd}" || warn "missing: ${cmd}"
+done
+rpm -q mesa-vulkan-drivers.i686 > /tmp/valhalla-doctor-s2.$$ 2>&1 && ok "32-bit Vulkan driver (Steam, Proton)" || fail "32-bit Mesa Vulkan driver missing – 32-bit games won't start"
+rm -f /tmp/valhalla-doctor-s2.$$
 for unit in docker.socket tailscaled.service valhalla-groups.service; do
     systemctl is-enabled "${unit}" > /tmp/valhalla-doctor-s2.$$ 2>&1
     grep -qx enabled /tmp/valhalla-doctor-s2.$$ && ok "${unit} enabled" || fail "${unit} not enabled"

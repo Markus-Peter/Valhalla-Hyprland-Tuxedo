@@ -162,6 +162,19 @@ fi
 llama-server --version
 llama-cli --version
 
+# --- Steam (native), GameMode, MangoHud ---------------------------------------
+# Native RPM from RPM Fusion nonfree, not the Flatpak (Markus, 2026-12-07; the
+# same set is in all three Valhalla builds). Games run on the same kernel either
+# way; native keeps Steam's 32-bit graphics libraries in the same image as the
+# 64-bit ones, so they always match the driver. Steam updates its own client in
+# ~/.local/share/Steam. Strict install: a missing piece fails the build.
+GAMING=(steam gamemode mangohud
+        mesa-dri-drivers.i686 mesa-vulkan-drivers.i686 vulkan-loader.i686)
+dnf5 -y install "${NOKERNEL[@]}" "${NOROCM[@]}" --setopt=install_weak_deps=False "${GAMING[@]}"
+rpm -q steam gamemode mangohud mesa-vulkan-drivers.i686
+command -v steam >/dev/null
+command -v gamemoderun >/dev/null
+
 # --- What stage 2 cost (for docs/addon-research.md) --------------------------
 AFTER_MIB=$(rpm_mib)
 AFTER_COUNT=$(rpm -qa | wc -l)

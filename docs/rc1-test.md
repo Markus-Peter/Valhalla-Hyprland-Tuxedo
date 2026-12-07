@@ -96,3 +96,14 @@ Omarchy draws `/var/lib/omarchy/login/shutdown.png` only at a theme switch, and 
 Test: after the reboot into this build, `valhalla-doctor` says "shutdown screen shows the Valhalla logo"; then shut down or restart once and watch: Yggdrasil, no Omarchy logo, at power-off and at restart. If Omarchy's logo still appears at some moment, note exactly when (before the screen goes black, during Plymouth, at boot) – that would be a different picture than this one.
 
 Rules for this round: one session pushes at a time; a push cancels a running build, so batch fixes; the ISO is not built yet.
+
+## Steam (native) – staged 2026-12-07, late evening, for the daily build
+
+Markus decided: Steam on all three Valhalla builds, the same way – the native RPM from RPM Fusion nonfree (not the Flatpak), with GameMode and MangoHud. Games run on the same kernel either way; native keeps Steam's 32-bit graphics libraries in the same image as the 64-bit ones, so they always match the driver. Committed with `[skip ci]`: the next daily build (03:17 UTC) is the first one with it.
+
+Test:
+- `valhalla-doctor` → "Stage 2 software": Steam, gamemoderun, mangohud and the 32-bit Vulkan driver are ✓.
+- Menu → Install → Gaming → Steam shows "Part of Valhalla" (no Flatpak install); Remove has no Steam entry.
+- Steam starts from the app launcher under Hyprland (XWayland), logs in, installs and runs a game, also one through Proton.
+- Launch options `gamemoderun mangohud %command%`: the MangoHud overlay shows; `gamemoded -s` says active while the game runs.
+- The build log's `Stage 2: … MiB installed` line now includes Steam and the 32-bit libraries: put the new number into `docs/addon-research.md`.
