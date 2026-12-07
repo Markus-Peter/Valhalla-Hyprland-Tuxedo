@@ -5,9 +5,10 @@
 # build_files/screensaver-patch.py) runs the matrix effect: characters rain in
 # the theme's accent and resolve into the Yggdrasil and VALHALLA, drawn in
 # characters (~/.config/omarchy/branding/screensaver.txt), which then stay
-# alive in place for a while. Now and then a ✓ ✗ • ! ? lights up in the
-# theme's green, red, blue, orange and purple, like passing, failing, neutral,
-# warning and skipped checks; on a dark background in the theme's colour.
+# alive in place for a while. Now and then a ✓ ✗ • ! ? lights up in vivid
+# green, red, blue, orange and purple (the same in every theme), like passing,
+# failing, neutral, warning and skipped checks; on a dark background in the
+# theme's colour.
 # Pass --effect NAME to pick another effect instead.
 
 colors=${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current/theme/colors.toml
@@ -26,10 +27,9 @@ bright=$(get bright_foreground ffffff)
 background=$(get background 101010)
 
 export VALHALLA_SCREENSAVER_BG=$(darken "${background}")
-# Check colours: the theme's (bright) green, red, blue, orange and purple,
-# vivid ones where a theme names none
-orange=$(get bright_orange "$(get orange ff9a1f)")
-export VALHALLA_CHECK_COLORS="$(get bright_green 39ff6a) $(get bright_red ff4053) $(get bright_blue 4da3ff) ${orange} $(get bright_magenta b45cff)"
+# Check colours: always vivid, whatever the theme (pass, fail, neutral,
+# warning, skipped)
+export VALHALLA_CHECK_COLORS="39ff6a ff4053 4da3ff ff9a1f b45cff"
 
 args=("$@")
 if [[ " $* " != *" --effect "* && " $* " != *" -R "* && " $* " != *" --random-effect "* ]]; then
