@@ -203,6 +203,9 @@ fi
 # Menu: Arch-only entries removed, GUI apps re-pointed at Flatpaks, entries
 # that need an optional command only shown when it's there (menu-patch.py)
 python3 "${CTX}/build_files/menu-patch.py" "${OMA}/default/omarchy/omarchy-menu.jsonc"
+# Display panel (Super + Ctrl + D): every resolution, labelled
+# "1920x1080@60-16:9", not only the largest mode's proportions
+python3 "${CTX}/build_files/monitor-panel-patch.py" "${OMA}/shell/plugins/panels/monitor"
 
 # Fedora-atomic versions of the commands that would otherwise call pacman
 for override in "${CTX}"/build_files/overrides/*; do
