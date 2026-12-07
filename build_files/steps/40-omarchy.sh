@@ -73,6 +73,13 @@ rm -rf "${OMA}"/themes/*/backgrounds
 # --- Defaults for new users (/etc/skel) ------------------------------------
 install -d /etc/skel/.config
 cp -a config/. /etc/skel/.config/
+
+# foot: Ctrl+V pastes too (Windows habit). Ctrl+V's terminal meaning
+# (insert next key literally) is rarely needed; Ctrl+C stays interrupt.
+for foot_ini in "${OMA}/config/foot/foot.ini" /etc/skel/.config/foot/foot.ini; do
+    sed -i 's/^clipboard-paste=Shift+Insert /clipboard-paste=Control+v Shift+Insert /' "${foot_ini}"
+    grep -q '^clipboard-paste=Control+v ' "${foot_ini}"
+done
 # Hidden helper launchers only – the web-app launchers stay opt-in
 install -d /etc/skel/.local/share/applications
 if compgen -G 'applications/hidden/*.desktop' >/dev/null; then
