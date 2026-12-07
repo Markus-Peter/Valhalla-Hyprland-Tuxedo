@@ -139,6 +139,20 @@ sed -i \
     -e 's/^VARIANT=.*/VARIANT="Valhalla Hyprland"/' \
     -e 's/^VARIANT_ID=.*/VARIANT_ID=valhalla-hyprland/' \
     /usr/lib/os-release
+# The base image calls itself "Sway Atomic" in VERSION and PRETTY_NAME (shown
+# by fastfetch, the boot menu, hostnamectl): say Valhalla there. NAME and ID
+# stay Fedora, dnf and bootc rely on them.
+sed -i -E \
+    -e 's/\((Sway Atomic|Sericea)\)/(Valhalla Hyprland)/g' \
+    -e 's#^HOME_URL=.*#HOME_URL="https://github.com/Markus-Peter/Valhalla-Hyprland-Tuxedo"#' \
+    -e 's#^DOCUMENTATION_URL=.*#DOCUMENTATION_URL="https://github.com/Markus-Peter/Valhalla-Hyprland-Tuxedo"#' \
+    -e 's#^BUG_REPORT_URL=.*#BUG_REPORT_URL="https://github.com/Markus-Peter/Valhalla-Hyprland-Tuxedo/issues"#' \
+    /usr/lib/os-release
+grep -q '^PRETTY_NAME=.*(Valhalla Hyprland)' /usr/lib/os-release
+grep -q '^ID=fedora$' /usr/lib/os-release
+if grep -qiE 'sway|sericea' /usr/lib/os-release; then
+    echo "::error::os-release still names Sway (above)"; grep -iE 'sway|sericea' /usr/lib/os-release; exit 1
+fi
 
 # --- Cleanup ----------------------------------------------------------------
 dnf5 clean all
