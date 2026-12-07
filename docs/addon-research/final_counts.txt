@@ -1,0 +1,195 @@
+hyprctl                  41   51%  omarchy-radio-atlas, omacale, island-omarchy, omaoutlook, island
+jq                       38   48%  omarchy-local-ai, omarchy-radio-atlas, omacale, omaoutlook, omarchy-key-promoter
+python3                  33   41%  omarchy-radio-atlas, omacale, island, OmaQ, Shibumi-Shell
+readlink                 28   35%  omarchy-local-ai, omacale, omaoutlook, island, OmaQ
+git                      27   34%  omarchy-local-ai, omacale, omaoutlook, island, OmaQ
+timeout                  22   28%  omarchy-local-ai, omarchy-radio-atlas, omarchy-from-time-to-time, OmaQ, Shibumi-Shell
+curl                     21   26%  omarchy-local-ai, omacale, island-omarchy, island, Shibumi-Shell
+sha256sum                21   26%  omarchy-local-ai, omacale, omarchy-from-time-to-time, omaoutlook, OmaQ
+flock                    20   25%  omarchy-local-ai, omarchy-radio-atlas, omacale, omaoutlook, island
+systemctl                19   24%  omacale, island, omarchy-loadlet, sporetify, omarchy-plugin-downloads
+xdg-open                 19   24%  omacale, OmaQ, Shibumi-Shell, LetsFG, omarchy-capture-inbox
+stat                     17   21%  omarchy-local-ai, omarchy-radio-atlas, omarchy-from-time-to-time, OmaQ, Shibumi-Shell
+pacman                   17   21%  omacale, omaoutlook, sporetify, omarchy-lock-explorer, mic-effects
+wl-copy                  17   21%  omacale, island-omarchy, island, OmaQ, Shibumi-Shell
+kill                     16   20%  omarchy-local-ai, omarchy-radio-atlas, omacale, island, OmaQ
+sudo                     14   18%  OmaQ, omarchy-loadlet, omarchy-lock-explorer, omastats, keystroke
+setsid                   13   16%  omarchy-local-ai, omarchy-radio-atlas, island, Shibumi-Shell, sporetify
+notify-send              13   16%  omaoutlook, island, Shibumi-Shell, omarchy-solfa, omarchy-lock-explorer
+pgrep                    12   15%  omarchy-local-ai, omacale, island-omarchy, island, Shibumi-Shell
+cmp                      11   14%  island, OmaQ, mic-effects, Station, keystroke
+uname                    10   12%  omarchy-local-ai, sporetify, omarchy-lock-explorer, HyprCapture, omamail
+gh                       10   12%  island-omarchy, ai-usagebar, hymission, omamail, omarchy-spotlight
+cargo                    10   12%  sporetify, ai-usagebar, keystroke, omamail, omarchy-yubikey
+wl-paste                  9   11%  OmaQ, omarchy-capture-inbox, keystroke, omapop, omapager
+magick                    9   11%  Shibumi-Shell, omarchy-superproductivity, omarchy-lock-explorer, omarchy-notification-center, fathom
+uwsm-app                  9   11%  omarchy-capture-inbox, omarchy-liquid-glass, omarchy-herdr, omdrop-plugin, infomarchy
+claude                    8   10%  omarchy-local-ai, island, ai-usagebar, hymission, infomarchy
+quickshell                8   10%  omacale, Shibumi-Shell, omarchy-lock-explorer, ai-usagebar, keystroke
+diff                      8   10%  island, Shibumi-Shell, ai-usagebar, keystroke, claudebar
+gum                       8   10%  island, OmaQ, Shibumi-Shell, omarchy-todo, omarchy-capture-inbox
+node                      7    9%  omarchy-local-ai, omartillery, keystroke, omamail, omapop
+realpath                  7    9%  omarchy-local-ai, omarchy-lock-explorer, omarchy-plugins, omarchy-ombre, HyprCapture
+file                      7    9%  omacale, ai-usagebar, omarchy-notification-center, omarchy-tesla, omdrop-plugin
+tar                       7    9%  omacale, sporetify, omarchy-lock-explorer, ai-usagebar, HyprCapture
+update-desktop-database   7    9%  omaoutlook, sporetify, omarchy-lock-explorer, omarchy-ombre, omamail
+lua                       7    9%  island, omaland, HyprCapture, hymission, omapop
+codex                     6    8%  omarchy-local-ai, island, ai-usagebar, keystroke, infomarchy
+mise                      6    8%  omarchy-local-ai, island, omarchy-loadlet, omarchy-lock-explorer, omarchy-ai-agents-map
+nvidia-smi                6    8%  omarchy-local-ai, omacale, Shibumi-Shell, omastats, infomarchy
+setpriv                   6    8%  omarchy-radio-atlas, island-omarchy, Shibumi-Shell, omarchy-notification-center, omapop
+grim                      6    8%  omacale, omarchy-capture-inbox, hymission, infomarchy, reel
+xdg-terminal-exec         6    8%  omacale, omarchy-liquid-glass, omarchy-herdr, niku-calendar-omarchy, omapop
+pw-play                   6    8%  island-omarchy, island, OmaQ, pomodoro-omarchy, keystroke
+make                      6    8%  omaoutlook, OmaQ, sporetify, ai-usagebar, hymission
+ps                        6    8%  omarchy-key-promoter, ai-usagebar, omarchy-ombre, omarchy-liquid-glass, omarchy-herdr
+shellcheck                6    8%  Shibumi-Shell, omarchy-lock-explorer, omartillery, omamail, fathom
+ffmpeg                    6    8%  omarchy-solfa, omarchy-lock-explorer, fathom, omdrop-plugin, reel
+busctl                    6    8%  omaproton-vpn, omarchy-notification-center, omarchy-yubikey, omdrop-plugin, omapager
+od                        5    6%  omarchy-local-ai, omarchy-plugin-downloads, omarchy-lock-explorer, omamail, omarchy-notification-center
+opencode                  5    6%  omarchy-local-ai, ai-usagebar, infomarchy, omarchy-spaces, omarchy-ai-agents-map
+ip                        5    6%  omarchy-radio-atlas, omarchy-sonos, omarchy-mihomo-plugin, omdrop-plugin, omarchy-nexthop
+pkill                     5    6%  omacale, omarchy-lock-explorer, ai-usagebar, omarchy-hyprmoncfg, oma-cast
+xdg-mime                  5    6%  omaoutlook, omarchy-key-promoter, island, omamail, omdrop-plugin
+gio                       5    6%  island, Shibumi-Shell, omarchy-duolingo, omdrop-plugin, omarchy-plugin-familiar-desktop
+pass                      5    6%  OmaQ, LetsFG, omarchy-lock-explorer, ai-usagebar, oma-cast
+foot                      5    6%  omarchy-liquid-glass, omarchy-herdr, omarchy-dock, omarchy-plugin-familiar-desktop, oma-cast
+openssl                   5    6%  omamail, omarchy-tesla, omapop, omdrop-plugin, Omarchy-Spotify
+df                        4    5%  omarchy-local-ai, omacale, Shibumi-Shell, infomarchy
+nproc                     4    5%  omarchy-local-ai, omaoutlook, mic-effects, hymission
+mpv                       4    5%  omarchy-radio-atlas, OmaQ, keystroke, reel
+nmcli                     4    5%  omacale, island, omaproton-vpn, omasettings
+secret-tool               4    5%  island-omarchy, sporetify, ai-usagebar, Omarchy-Spotify
+voxtype                   4    5%  island-omarchy, island, Shibumi-Shell, keystroke
+inotifywait               4    5%  omarchy-key-promoter, omarchy-notification-center, omasettings, oma-cast
+npm                       4    5%  island, ai-usagebar, infomarchy, omarchy-ai-agents-map
+ssh                       4    5%  island, omarchy-spotlight, omarchy-yubikey, infomarchy
+qs                        4    5%  sporetify, omarchy-yubikey, Omarchy-Spotify, oma-cast
+hostname                  4    5%  omarchy-lock-explorer, omarchy-capture-inbox, omarchy-time-machine, omdrop-plugin
+gtk-launch                4    5%  omarchy-duolingo, omamail, omarchy-dock, omarchy-plugin-familiar-desktop
+qmllint                   4    5%  keystroke, infomarchy, Omarchy-Spotify, reel
+rustc                     4    5%  keystroke, omamail, omarchy-plugin-familiar-desktop, omastorm
+herdr                     4    5%  omarchy-herdr, infomarchy, omasettings, omarchy-ai-agents-map
+getent                    3    4%  omarchy-local-ai, omarchy-radio-atlas, omarchy-lock-explorer
+journalctl                3    4%  omarchy-local-ai, OmaQ, omdrop-plugin
+lspci                     3    4%  omarchy-local-ai, omacale, Shibumi-Shell
+ping                      3    4%  omarchy-local-ai, oma-cast, omarchy-nexthop
+ss                        3    4%  omarchy-local-ai, omarchy-herdr, omarchy-nexthop
+md5sum                    3    4%  omacale, omarchy-tesla, omasettings
+perl                      3    4%  omacale, island, omastorm
+code                      3    4%  island, Omarchy-Spotify, omarchy-plugin-familiar-desktop
+zenity                    3    4%  island, OmaQ, pomodoro-omarchy
+fd                        3    4%  OmaQ, omarchy-capture-inbox, keystroke
+gdbus                     3    4%  Shibumi-Shell, omapop, omasettings
+pkexec                    3    4%  omarchy-loadlet, omarchy-lock-explorer, omdrop-plugin
+uv                        3    4%  sporetify, keystroke, omarchy-ai-agents-map
+fc-match                  3    4%  omarchy-lock-explorer, omarchy-hyprmoncfg, omastats
+ffprobe                   3    4%  omarchy-lock-explorer, reel, omastorm
+iw                        3    4%  omarchy-lock-explorer, postcard, omarchy-nexthop
+op                        3    4%  omarchy-lock-explorer, omarchy-time-machine, omdrop-plugin
+pactl                     3    4%  mic-effects, omarchy-nothing-ear, omasettings
+ollama                    3    4%  ai-usagebar, infomarchy, omarchy-ai-agents-map
+hyprland                  3    4%  keystroke, omarchy-spotlight, oma-cast
+cmake                     3    4%  HyprCapture, hymission, omarchy-pods
+tee                       3    4%  hymission, omarchy-plugin-familiar-desktop, omasettings
+dbus-daemon               3    4%  omamail, omarchy-yubikey, omdrop-plugin
+docker                    2    2%  omarchy-local-ai, infomarchy
+du                        2    2%  omarchy-local-ai, fathom
+lsblk                     2    2%  omarchy-local-ai, Shibumi-Shell
+tailscale                 2    2%  omarchy-local-ai, infomarchy
+bwrap                     2    2%  omarchy-radio-atlas, omarchy-ai-agents-map
+prlimit                   2    2%  omarchy-radio-atlas, omarchy-ai-agents-map
+aether                    2    2%  omacale, omarchy-ombre
+cava                      2    2%  omacale, Shibumi-Shell
+fc-list                   2    2%  omacale, island
+hyprmoncfg                2    2%  omacale, omarchy-hyprmoncfg
+pip                       2    2%  omacale, omarchy-ai-agents-map
+wpctl                     2    2%  omacale, omarchy-plugin-familiar-desktop
+gtk-update-icon-cache     2    2%  omaoutlook, omarchy-lock-explorer
+rsvg-convert              2    2%  omaoutlook, omastorm
+xdg-user-dir              2    2%  island, Shibumi-Shell
+socat                     2    2%  OmaQ, oma-cast
+makepkg                   2    2%  Shibumi-Shell, omdrop-plugin
+npx                       2    2%  LetsFG, omarchy-ai-agents-map
+systemd-run               2    2%  omarchy-loadlet, omdrop-plugin
+bun                       2    2%  omarchy-plugin-downloads, infomarchy
+base64                    2    2%  omarchy-lock-explorer, claudebar
+fido2-token               2    2%  omarchy-lock-explorer, omarchy-yubikey
+fprintd-list              2    2%  omarchy-lock-explorer, omarchy-yubikey
+gcc                       2    2%  omarchy-lock-explorer, hymission
+mkfifo                    2    2%  omarchy-lock-explorer, ai-usagebar
+zstd                      2    2%  omarchy-lock-explorer, omarchy-ai-agents-map
+free                      2    2%  ai-usagebar, reel
+ghostty                   2    2%  omarchy-ombre, omarchy-dock
+paplay                    2    2%  keystroke, omdrop-plugin
+rsync                     2    2%  keystroke, omarchy-mihomo-plugin
+fastfetch                 2    2%  omarchy-liquid-glass, omarchy-spotlight
+powerprofilesctl          2    2%  HyprCapture, omasettings
+pkg-config                2    2%  hymission, omarchy-plugin-familiar-desktop
+wtype                     2    2%  hymission, doubao-say
+mihomo                    2    2%  omarchy-mihoro, omarchy-mihomo-plugin
+chromium                  2    2%  omarchy-notification-center, Omarchy-Spotify
+nautilus                  2    2%  omarchy-time-machine, omdrop-plugin
+gsettings                 2    2%  omarchy-mihomo-plugin, omarchy-ai-agents-map
+ufw                       2    2%  omarchy-mihomo-plugin, omdrop-plugin
+ssh-keygen                2    2%  omarchy-yubikey, omarchy-ai-agents-map
+gzip                      2    2%  omdrop-plugin, omastorm
+python                    2    2%  omdrop-plugin, doubao-say
+tmux                      2    2%  infomarchy, omasettings
+bluetoothctl              2    2%  omarchy-nothing-ear, omasettings
+nvim                      2    2%  typist, omasettings
+rg                        2    2%  Omarchy-Spotify, omastorm
+xkbcli                    2    2%  reel, omasettings
+pw-metadata               1    1%  omacale
+nmtui                     1    1%  island-omarchy
+rfkill                    1    1%  island
+ffplay                    1    1%  OmaQ
+kdialog                   1    1%  OmaQ
+mount                     1    1%  OmaQ
+yad                       1    1%  OmaQ
+mullvad                   1    1%  omaguard
+cryptsetup                1    1%  omarchy-lock-explorer
+lsof                      1    1%  ai-usagebar
+slurp                     1    1%  omarchy-capture-inbox
+udisksctl                 1    1%  omastats
+flatpak                   1    1%  omarchy-duolingo
+light                     1    1%  omarchy-ombre
+zip                       1    1%  keystroke
+hyprpm                    1    1%  omarchy-liquid-glass
+protonvpn                 1    1%  omaproton-vpn
+whois                     1    1%  omaproton-vpn
+age                       1    1%  omarchy-notification-center
+spotify                   1    1%  omarchy-notification-center
+restic                    1    1%  omarchy-time-machine
+thunar                    1    1%  omarchy-time-machine
+yazi                      1    1%  niku-calendar-omarchy
+dbus-send                 1    1%  omapop
+deno                      1    1%  omapop
+dconf                     1    1%  omarchy-mihomo-plugin
+gpg                       1    1%  omarchy-yubikey
+pamu2fcfg                 1    1%  omarchy-yubikey
+yay                       1    1%  claudebar
+podman                    1    1%  infomarchy
+vim                       1    1%  infomarchy
+apt                       1    1%  doubao-say
+pw-dump                   1    1%  doubao-say
+pw-record                 1    1%  doubao-say
+ydotool                   1    1%  typist
+brave                     1    1%  Omarchy-Spotify
+firefox                   1    1%  Omarchy-Spotify
+playerctl                 1    1%  Omarchy-Spotify
+spotifyd                  1    1%  Omarchy-Spotify
+gpu-screen-recorder       1    1%  reel
+parec                     1    1%  reel
+pw-cat                    1    1%  reel
+wf-recorder               1    1%  reel
+hyprpicker                1    1%  postcard
+tesseract                 1    1%  postcard
+fast                      1    1%  oma-cast
+llama-server              1    1%  omarchy-ai-agents-map
+lms                       1    1%  omarchy-ai-agents-map
+findmnt                   1    1%  omarchy-google-drive
+rclone                    1    1%  omarchy-google-drive
+ruby                      1    1%  omastorm
+unzip                     1    1%  omastorm
+speedtest                 1    1%  omarchy-nexthop
