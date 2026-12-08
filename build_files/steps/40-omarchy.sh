@@ -270,6 +270,17 @@ for override in "${CTX}"/build_files/overrides/*; do
 done
 # SSHD setup/removal: firewalld (valhalla-firewall) instead of ufw
 python3 "${CTX}/build_files/firewall-patch.py" /usr/bin
+# First-run's "enable user systemd units" also enables OWE (Omarchy's video
+# wallpaper engine, an Arch-only package Valhalla doesn't ship). The missing
+# unit failed the step, first-run never finished, and the welcome tips came
+# back at every login. Skip OWE while it isn't installed.
+UNITS="${OMA}/install/user/first-run/enable-user-units.sh"
+grep -qx '  owed.service' "${UNITS}"
+grep -qx 'omarchy-hook-install theme-set /usr/share/owe/10-owe-sync' "${UNITS}"
+sed -i 's|^  owed.service$|  $([[ -f /usr/lib/systemd/user/owed.service ]] \&\& echo owed.service; true)|' "${UNITS}"
+sed -i 's|^omarchy-hook-install theme-set /usr/share/owe/10-owe-sync$|[[ ! -f /usr/share/owe/10-owe-sync ]] \|\| omarchy-hook-install theme-set /usr/share/owe/10-owe-sync|' "${UNITS}"
+bash -n "${UNITS}"
+grep -q 'owed.service ]]' "${UNITS}"
 
 # No Omarchy logo on screen: Valhalla has its own name and logo, and Omarchy's
 # wordmark and mark are Omarchy's. The startup cover after login draws the

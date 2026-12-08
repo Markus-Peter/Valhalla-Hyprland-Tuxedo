@@ -238,6 +238,11 @@ if [[ ${MODE} != static ]] && (( grub_enabled )); then
     rm -f /tmp/valhalla-doctor-grub.$$
 fi
 
+if [[ ${MODE} != static ]]; then
+    omarchy-done check first-run-user 2>/dev/null && ok "Omarchy first-run finished (no welcome tips at login)" \
+        || warn "Omarchy first-run not finished – welcome tips come back at every login; see ~/.local/state/omarchy/first-run.log"
+fi
+
 # ---------------------------------------------------------------------------
 section "Firewall (firewalld)"
 command -v firewall-config >/dev/null && ok "firewall-config (Setup > Security > Firewall)" || fail "firewall-config missing"
